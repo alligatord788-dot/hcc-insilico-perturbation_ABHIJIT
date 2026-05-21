@@ -1,0 +1,13 @@
+Combo,Cell_type,Genes,GF_true_combo,GF_combo,GF_single_A,GF_single_B,GF_additive_pred,GF_deviation,GF_synergy_ratio,GF_note,CO_combo,CO_single_A,CO_single_B,CO_synergy_ratio,CO_note
+PLAUR+PLAU KO,hepatocyte,PLAUR+PLAU,True,2.171e-05,2.2e-05,,,,0.9868181818181818,partial_singles,,,,,CO_not_available
+HIF1A+RELA KO,hepatocyte,HIF1A+RELA,True,-1.36e-05,2.38e-06,-1.36e-05,-1.1220000000000001e-05,-2.3799999999999992e-06,-5.714285714285714,true_combo,0.3852,0.2244,0.3465,1.1116883116883118,CO_true
+SPP1+CD44 KO,macrophage,SPP1+CD44,True,-1.45e-05,3.72e-05,,,,-0.3897849462365591,partial_singles,,,,,CO_not_available
+SPP1+CD44 KO,hepatocyte,SPP1+CD44,True,-1.526e-05,,-1.53e-05,,,0.9973856209150327,partial_singles,,,,,CO_not_available
+CEBPA OE+RELA KO,hepatocyte,CEBPA+RELA,False,6.413e-05,6.41e-05,-1.36e-05,,,,V2_limited,0.2088,0.2082,0.3465,0.6025974025974027,CO_true
+CEBPA OE+SPP1 KO,hepatocyte,CEBPA+SPP1,False,6.413e-05,6.41e-05,,,,,V2_limited,,,,,CO_not_available
+CEBPA OE+SPP1 KO,macrophage,CEBPA+SPP1,False,6.298e-05,,3.72e-05,,,,V2_limited,,,,,CO_not_available
+HIF1A+NDRG1 KO,hepatocyte,HIF1A+NDRG1,False,-4.199e-06,2.38e-06,-4.2e-06,,,,V2_limited,,,,,CO_not_available
+RELA+RELB KO,hepatocyte,RELA+RELB,False,-1.163e-05,-1.36e-05,-1.16e-05,,,,V2_limited,0.3587,0.3465,0.1113,1.0352092352092352,CO_true
+RELA+RELB KO,macrophage,RELA+RELB,False,-1.768e-06,-9.86e-06,-1.77e-06,,,,V2_limited,0.1518,0.148,0.0806,1.0256756756756757,CO_true
+HIF1A+PLAUR KO,hepatocyte,HIF1A+PLAUR,False,2.196e-05,2.38e-06,2.2e-05,,,,V2_limited,,,,,CO_not_available
+RFXAP+SPP1 KO,hepatocyte,RFXAP+SPP1,False,5.897e-06,5.9e-06,,,,,V2_limited,,,,,CO_not_available

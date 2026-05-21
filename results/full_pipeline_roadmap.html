@@ -1,0 +1,1127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HCC Perturbation — Full Pipeline Roadmap</title>
+<style>
+  :root {
+    --bg:#0c0e16; --surface:#13151f; --surface2:#1a1d2b; --surface3:#20243a;
+    --border:#252840; --border2:#2e3354;
+    --accent:#7c8ff8; --accent2:#a78bfa; --accent3:#34d399; --accent4:#f59e0b; --accent5:#f87171;
+    --pink:#f472b6; --cyan:#22d3ee;
+    --text:#e2e8f0; --text-dim:#94a3b8; --text-muted:#536078;
+    --gf:#7c8ff8; --co:#34d399; --both:#a78bfa;
+    --done:#34d399; --partial:#f59e0b; --todo:#f87171; --na:#536078;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,sans-serif;font-size:15px;line-height:1.65}
+
+  /* ── HEADER ── */
+  header{background:linear-gradient(160deg,#13151f 0%,#0c0e16 60%);border-bottom:1px solid var(--border);padding:44px 52px 36px;position:relative;overflow:hidden}
+  header::after{content:'';position:absolute;bottom:-60px;right:-60px;width:300px;height:300px;background:radial-gradient(circle,rgba(124,143,248,.1) 0%,transparent 70%);pointer-events:none}
+  .h-chip{display:inline-flex;align-items:center;gap:6px;background:rgba(124,143,248,.12);border:1px solid rgba(124,143,248,.25);color:var(--accent);font-size:11px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;padding:4px 12px;border-radius:20px;margin-bottom:18px}
+  header h1{font-size:30px;font-weight:800;color:#fff;line-height:1.2;margin-bottom:10px}
+  header p.sub{color:var(--text-dim);font-size:14px;max-width:700px;line-height:1.7}
+  .h-stats{display:flex;flex-wrap:wrap;gap:20px;margin-top:24px}
+  .h-stat{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:10px 18px}
+  .h-stat .val{font-size:22px;font-weight:700}
+  .h-stat .lbl{font-size:11px;color:var(--text-muted);margin-top:1px}
+  .h-stat.done .val{color:var(--done)}
+  .h-stat.todo .val{color:var(--accent4)}
+  .h-stat.cost .val{color:var(--cyan)}
+
+  /* ── NAV ── */
+  nav{background:var(--surface);border-bottom:1px solid var(--border);padding:0 52px;display:flex;gap:0;overflow-x:auto;position:sticky;top:0;z-index:100}
+  nav a{display:block;padding:14px 16px;font-size:12px;font-weight:600;color:var(--text-muted);text-decoration:none;white-space:nowrap;border-bottom:2px solid transparent;transition:all .2s}
+  nav a:hover{color:var(--text);border-bottom-color:var(--border2)}
+  nav a.active{color:var(--accent);border-bottom-color:var(--accent)}
+
+  /* ── LAYOUT ── */
+  .page{max-width:1180px;margin:0 auto;padding:44px 52px 100px}
+
+  /* ── SECTIONS ── */
+  section{margin-bottom:60px}
+  .sec-head{display:flex;align-items:center;gap:12px;margin-bottom:26px;padding-bottom:14px;border-bottom:1px solid var(--border)}
+  .sec-num{width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0}
+  .sec-num.done{background:rgba(52,211,153,.12);border:1px solid rgba(52,211,153,.25);color:var(--done)}
+  .sec-num.high{background:rgba(124,143,248,.12);border:1px solid rgba(124,143,248,.25);color:var(--accent)}
+  .sec-num.med{background:rgba(167,139,250,.12);border:1px solid rgba(167,139,250,.25);color:var(--accent2)}
+  .sec-num.val{background:rgba(244,114,182,.12);border:1px solid rgba(244,114,182,.25);color:var(--pink)}
+  .sec-num.cost{background:rgba(34,211,238,.12);border:1px solid rgba(34,211,238,.25);color:var(--cyan)}
+  .sec-head h2{font-size:20px;font-weight:700;color:#fff}
+  .sec-head .phase-badge{margin-left:auto;font-size:11px;padding:4px 12px;border-radius:12px;font-weight:700;letter-spacing:.5px}
+  .pb-done{background:rgba(52,211,153,.12);color:var(--done);border:1px solid rgba(52,211,153,.2)}
+  .pb-high{background:rgba(248,113,113,.12);color:var(--accent5);border:1px solid rgba(248,113,113,.2)}
+  .pb-med{background:rgba(245,158,11,.12);color:var(--accent4);border:1px solid rgba(245,158,11,.2)}
+  .pb-val{background:rgba(244,114,182,.12);color:var(--pink);border:1px solid rgba(244,114,182,.2)}
+
+  /* ── CARDS ── */
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:20px 24px;margin-bottom:14px}
+  .card h3{font-size:14px;font-weight:600;color:#fff;margin-bottom:8px}
+  .card p,.card ul{color:var(--text-dim);font-size:13.5px}
+  .card ul{padding-left:20px}
+  .card ul li{margin-bottom:4px}
+
+  /* ── TASK CARDS ── */
+  .task{background:var(--surface);border:1px solid var(--border);border-radius:12px;margin-bottom:18px;overflow:hidden}
+  .task-head{display:flex;align-items:flex-start;gap:14px;padding:18px 22px;cursor:pointer;user-select:none}
+  .task-num{width:28px;height:28px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0;margin-top:2px}
+  .task-num.high-n{background:rgba(248,113,113,.15);color:var(--accent5);border:1px solid rgba(248,113,113,.25)}
+  .task-num.med-n{background:rgba(245,158,11,.15);color:var(--accent4);border:1px solid rgba(245,158,11,.25)}
+  .task-num.val-n{background:rgba(244,114,182,.15);color:var(--pink);border:1px solid rgba(244,114,182,.25)}
+  .task-num.done-n{background:rgba(52,211,153,.15);color:var(--done);border:1px solid rgba(52,211,153,.25)}
+  .task-info{flex:1}
+  .task-title{font-size:15px;font-weight:700;color:#fff;margin-bottom:4px}
+  .task-sub{font-size:12px;color:var(--text-muted);display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+  .task-meta{display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex-shrink:0}
+  .pill{font-size:10.5px;padding:2px 10px;border-radius:10px;font-weight:700;letter-spacing:.4px;white-space:nowrap}
+  .pill-gf{background:rgba(124,143,248,.15);color:var(--gf);border:1px solid rgba(124,143,248,.25)}
+  .pill-co{background:rgba(52,211,153,.15);color:var(--co);border:1px solid rgba(52,211,153,.25)}
+  .pill-both{background:rgba(167,139,250,.15);color:var(--both);border:1px solid rgba(167,139,250,.25)}
+  .pill-py{background:rgba(34,211,238,.15);color:var(--cyan);border:1px solid rgba(34,211,238,.25)}
+  .pill-time{background:var(--surface2);color:var(--text-dim);border:1px solid var(--border);font-size:11px;padding:3px 10px;border-radius:8px;white-space:nowrap}
+  .pill-credit{background:rgba(34,211,238,.1);color:var(--cyan);border:1px solid rgba(34,211,238,.2);font-size:11px;padding:3px 10px;border-radius:8px;white-space:nowrap}
+  .task-body{border-top:1px solid var(--border);padding:18px 22px 18px 66px;display:none}
+  .task-body.open{display:block}
+  .task-expand{color:var(--text-muted);font-size:16px;margin-top:4px;transition:transform .2s;flex-shrink:0}
+  .task.expanded .task-expand{transform:rotate(180deg)}
+  .task.expanded{border-color:var(--border2)}
+  .why-box{background:rgba(124,143,248,.06);border-left:3px solid rgba(124,143,248,.35);border-radius:0 8px 8px 0;padding:12px 16px;margin-bottom:14px}
+  .why-box h4{font-size:11px;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px}
+  .why-box p{font-size:13px;color:var(--text-dim);line-height:1.6}
+  .how-box{background:rgba(52,211,153,.04);border-left:3px solid rgba(52,211,153,.3);border-radius:0 8px 8px 0;padding:12px 16px;margin-bottom:14px}
+  .how-box h4{font-size:11px;font-weight:700;color:var(--co);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px}
+  .how-box p,.how-box ul{font-size:13px;color:var(--text-dim);line-height:1.6}
+  .how-box ul{padding-left:18px}
+  .how-box ul li{margin-bottom:4px}
+  .dep-box{background:rgba(245,158,11,.05);border-left:3px solid rgba(245,158,11,.3);border-radius:0 8px 8px 0;padding:10px 16px;margin-bottom:14px}
+  .dep-box h4{font-size:11px;font-weight:700;color:var(--accent4);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px}
+  .dep-box p{font-size:13px;color:var(--text-dim)}
+
+  /* ── DONE TABLE ── */
+  .tbl-wrap{overflow-x:auto;border-radius:10px;border:1px solid var(--border);margin:14px 0}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  thead tr{background:var(--surface2);border-bottom:1px solid var(--border)}
+  thead th{padding:10px 14px;text-align:left;color:var(--text-muted);font-weight:700;font-size:11px;text-transform:uppercase;letter-spacing:.7px;white-space:nowrap}
+  tbody tr{border-bottom:1px solid var(--border)}
+  tbody tr:last-child{border-bottom:none}
+  tbody tr:hover{background:rgba(255,255,255,.015)}
+  tbody td{padding:9px 14px;color:var(--text-dim);vertical-align:middle}
+  .td-g{font-weight:600;color:var(--text)}
+  .status-done{color:var(--done);font-weight:600}
+  .status-partial{color:var(--accent4);font-weight:600}
+  .status-todo{color:var(--accent5);font-weight:600}
+  .status-na{color:var(--text-muted)}
+  .pri-high{background:rgba(248,113,113,.1);color:var(--accent5);border:1px solid rgba(248,113,113,.2);font-size:10px;padding:2px 8px;border-radius:8px;font-weight:700}
+  .pri-med{background:rgba(245,158,11,.1);color:var(--accent4);border:1px solid rgba(245,158,11,.2);font-size:10px;padding:2px 8px;border-radius:8px;font-weight:700}
+
+  /* ── PHASE SUMMARY ── */
+  .phase-summary{background:var(--surface2);border:1px solid var(--border2);border-radius:12px;padding:20px 24px;margin-bottom:28px}
+  .phase-summary h3{font-size:14px;font-weight:600;color:#fff;margin-bottom:12px}
+  .ps-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+  .ps-item{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:12px 14px;text-align:center}
+  .ps-item .v{font-size:18px;font-weight:700;color:var(--accent);margin-bottom:2px}
+  .ps-item .l{font-size:11px;color:var(--text-muted)}
+
+  /* ── COST TABLE ── */
+  .cost-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px}
+  .cost-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:18px 20px}
+  .cost-card h3{font-size:13px;font-weight:600;color:var(--text-dim);margin-bottom:12px;text-transform:uppercase;letter-spacing:.7px;font-size:11px}
+  .price-row{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid var(--border)}
+  .price-row:last-child{border-bottom:none}
+  .price-row .label{font-size:13px;color:var(--text-dim)}
+  .price-row .value{font-size:13px;font-weight:600;color:var(--cyan)}
+  .cost-total{background:linear-gradient(135deg,rgba(34,211,238,.08),rgba(124,143,248,.08));border:1px solid rgba(34,211,238,.2);border-radius:10px;padding:16px 20px;text-align:center;margin-top:16px}
+  .cost-total .t-val{font-size:32px;font-weight:800;color:var(--cyan)}
+  .cost-total .t-lbl{font-size:12px;color:var(--text-muted);margin-top:4px}
+
+  /* ── TIMELINE ── */
+  .timeline{position:relative;padding-left:28px}
+  .timeline::before{content:'';position:absolute;left:10px;top:8px;bottom:8px;width:2px;background:linear-gradient(to bottom,var(--accent) 0%,var(--border) 100%)}
+  .tl-item{position:relative;margin-bottom:16px}
+  .tl-item::before{content:'';position:absolute;left:-22px;top:12px;width:10px;height:10px;border-radius:50%;background:var(--surface2);border:2px solid var(--border)}
+  .tl-item.tl-done::before{border-color:var(--done);background:rgba(52,211,153,.15)}
+  .tl-item.tl-high::before{border-color:var(--accent5);background:rgba(248,113,113,.15)}
+  .tl-item.tl-med::before{border-color:var(--accent4);background:rgba(245,158,11,.15)}
+  .tl-item.tl-val::before{border-color:var(--pink);background:rgba(244,114,182,.15)}
+
+  /* ── CODE ── */
+  code{font-family:'Cascadia Code','Fira Code',Consolas,monospace;font-size:11.5px;background:rgba(0,0,0,.35);border:1px solid var(--border);border-radius:4px;padding:1px 6px;color:#c4b5fd}
+  pre{background:rgba(0,0,0,.4);border:1px solid var(--border);border-radius:8px;padding:14px 18px;overflow-x:auto;font-family:'Cascadia Code','Fira Code',Consolas,monospace;font-size:12px;color:#c4b5fd;margin:10px 0;line-height:1.6}
+
+  /* ── CALLOUT ── */
+  .callout{border-radius:8px;padding:13px 16px;margin:14px 0;font-size:13px}
+  .callout-info{background:rgba(124,143,248,.07);border:1px solid rgba(124,143,248,.2);color:var(--text-dim)}
+  .callout-warn{background:rgba(248,113,113,.07);border:1px solid rgba(248,113,113,.2);color:var(--text-dim)}
+  .callout-ok{background:rgba(52,211,153,.07);border:1px solid rgba(52,211,153,.2);color:var(--text-dim)}
+  .callout strong{color:var(--text)}
+
+  /* ── GRID ── */
+  .g2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media(max-width:700px){.g2,.cost-grid,.ps-grid{grid-template-columns:1fr}}
+
+  /* ── FOOTER ── */
+  footer{border-top:1px solid var(--border);padding:22px 52px;color:var(--text-muted);font-size:12px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+
+  ::-webkit-scrollbar{width:5px;height:5px}
+  ::-webkit-scrollbar-track{background:var(--bg)}
+  ::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="h-chip">sc_perturbation_strategy_to_use.docx</div>
+  <h1>HCC Perturbation Pipeline — Full Roadmap</h1>
+  <p class="sub">Complete execution plan for all 15 single-gene targets, 10 combinatorial perturbations, and 6-step validation framework across 5 cell types using Geneformer V2 + CellOracle. Includes time estimates and Claude API cost projections.</p>
+  <div class="h-stats">
+    <div class="h-stat done"><div class="val">11</div><div class="lbl">Jobs completed (GF+CO)</div></div>
+    <div class="h-stat todo"><div class="val">43</div><div class="lbl">Tasks remaining</div></div>
+    <div class="h-stat todo"><div class="val">~14–19</div><div class="lbl">Working days remaining</div></div>
+    <div class="h-stat cost"><div class="val">~$38–55</div><div class="lbl">Estimated API cost remaining</div></div>
+  </div>
+</header>
+
+<nav>
+  <a href="#status" class="active">Status</a>
+  <a href="#phase2">Phase 2 — HIGH</a>
+  <a href="#phase3">Phase 3 — MED</a>
+  <a href="#phase4">Phase 4 — Validation</a>
+  <a href="#credits">API Credits</a>
+  <a href="#timeline">Timeline</a>
+</nav>
+
+<div class="page">
+
+<!-- ══════════════════════════════════════════════════════════════ -->
+<section id="status">
+  <div class="sec-head">
+    <div class="sec-num done">✓</div>
+    <h2>Current Status — What Has Been Done</h2>
+    <span class="phase-badge pb-done">PHASE 1 COMPLETE</span>
+  </div>
+
+  <div class="callout callout-ok">
+    <strong>Phase 1 (HIGH-priority single-gene + HIGH combos) is complete.</strong> Both Geneformer and CellOracle pipelines ran successfully on all HIGH-priority targets. 7 Geneformer jobs are fully scored; 4 combo jobs have raw embeddings saved. CellOracle ran 5 hepatocyte TF perturbations, 1 macrophage, 1 T/NK.
+  </div>
+
+  <h3 style="color:var(--text-dim);font-size:13px;margin:18px 0 10px;">Single-gene targets mapped to strategy</h3>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>Gene</th><th>Cell Type</th><th>Priority</th><th>Geneformer</th><th>CellOracle</th><th>Result / Notes</th></tr></thead>
+      <tbody>
+        <tr><td class="td-g">HIF1A KO</td><td>Hepatocyte</td><td><span class="pri-high">HIGH</span></td><td class="status-done">✓ scored</td><td class="status-done">✓ done</td><td>GF: +2.38e-6 (toward Normal). CO: grand mean 0.224</td></tr>
+        <tr><td class="td-g">CEBPA OE</td><td>Hepatocyte</td><td><span class="pri-high">HIGH</span></td><td class="status-done">✓ scored</td><td class="status-done">✓ done</td><td>GF: +6.41e-5 (best positive shift). CO: 0.208. Top priority target.</td></tr>
+        <tr><td class="td-g">RELA KO</td><td>Hepatocyte</td><td><span class="pri-high">HIGH</span></td><td class="status-done">✓ scored</td><td class="status-done">✓ done</td><td>GF: −1.36e-5 (away from Normal!). CO: 0.330. Discordant — see analysis.</td></tr>
+        <tr><td class="td-g">RELA KO</td><td>Macrophage</td><td><span class="pri-high">HIGH</span></td><td class="status-done">✓ scored</td><td class="status-done">✓ done</td><td>GF: −9.86e-6 (away). CO: clusters 13/30 > 0.53. Discordant.</td></tr>
+        <tr><td class="td-g">RELA KO</td><td>T/NK</td><td><span class="pri-high">HIGH</span></td><td class="status-todo">✗ not run</td><td class="status-done">✓ done</td><td>CO: cluster 14=0.530. GF T/NK run still required.</td></tr>
+        <tr><td class="td-g">SPP1 KO</td><td>Macrophage</td><td><span class="pri-high">HIGH</span></td><td class="status-done">✓ scored</td><td class="status-na">— non-TF</td><td>GF: +3.72e-5 (best mac shift). CO cannot run SPP1.</td></tr>
+        <tr><td class="td-g">CD44 KO</td><td>Hepatocyte</td><td><span class="pri-high">HIGH</span></td><td class="status-done">✓ scored</td><td class="status-na">— non-TF</td><td>GF: −1.53e-5 (away from Normal). CO cannot run CD44.</td></tr>
+        <tr><td class="td-g">PLAUR KO</td><td>Hepatocyte</td><td><span class="pri-high">HIGH</span></td><td class="status-done">✓ scored</td><td class="status-na">— non-TF</td><td>GF: +2.20e-5 (toward Normal). CO cannot run PLAUR.</td></tr>
+        <tr><td class="td-g">NDRG1 KO</td><td>Hepatocyte</td><td><span class="pri-med">MED</span></td><td class="status-todo">✗ not done</td><td class="status-todo">✗ not done</td><td>—</td></tr>
+        <tr><td class="td-g">RELB KO</td><td>Hepatocyte, Mac</td><td><span class="pri-med">MED</span></td><td class="status-todo">✗ not done</td><td class="status-todo">✗ not done</td><td>—</td></tr>
+        <tr><td class="td-g">NFKB1 KO</td><td>Hepatocyte, Mac</td><td><span class="pri-med">MED</span></td><td class="status-na">N/A (not planned)</td><td class="status-todo">✗ not done</td><td>CO-only by strategy design</td></tr>
+        <tr><td class="td-g">PLAU KO</td><td>Stellate, Mac</td><td><span class="pri-med">MED</span></td><td class="status-na">N/A</td><td class="status-na">— non-TF</td><td>Strategy assigned to CO, but PLAU is not a TF → blocked</td></tr>
+        <tr><td class="td-g">MDK KO</td><td>Cholangiocyte, Hepa</td><td><span class="pri-med">MED</span></td><td class="status-todo">✗ not done</td><td class="status-na">— non-TF</td><td>GF required; cholangiocyte cell type not yet processed</td></tr>
+        <tr><td class="td-g">SDC1 / SDC4 KO</td><td>Stellate</td><td><span class="pri-med">MED</span></td><td class="status-na">N/A</td><td class="status-todo">✗ not done</td><td>Stellate oracle not yet built</td></tr>
+        <tr><td class="td-g">NCL KO</td><td>T/NK</td><td><span class="pri-med">MED</span></td><td class="status-na">N/A</td><td class="status-todo">✗ not done</td><td>T/NK oracle exists from RELA run — can reuse</td></tr>
+        <tr><td class="td-g">RFXAP KO</td><td>Hepatocyte, Mac</td><td><span class="pri-med">MED</span></td><td class="status-todo">✗ not done</td><td class="status-todo">✗ not done</td><td>CO primary; GF secondary. Both oracle + GF dataset exist.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3 style="color:var(--text-dim);font-size:13px;margin:20px 0 10px;">Combinatorial targets mapped to strategy</h3>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>Combo</th><th>Cell Type</th><th>Priority</th><th>Geneformer</th><th>CellOracle</th><th>Notes</th></tr></thead>
+      <tbody>
+        <tr><td class="td-g">HIF1A + RELA KO</td><td>Hepatocyte</td><td><span class="pri-high">HIGH</span></td><td class="status-partial">⚠ raw embs</td><td class="status-done">✓ done (0.385)</td><td>GF pickle on disk — manual centroid analysis needed</td></tr>
+        <tr><td class="td-g">SPP1 + CD44 KO</td><td>Hepa + Mac</td><td><span class="pri-high">HIGH</span></td><td class="status-partial">⚠ raw embs (×2)</td><td class="status-na">— non-TF</td><td>Both GF pickles saved; CO blocked (neither gene is TF)</td></tr>
+        <tr><td class="td-g">PLAUR + PLAU KO</td><td>Hepa + Stellate</td><td><span class="pri-high">HIGH</span></td><td class="status-partial">⚠ raw embs (hepa)</td><td class="status-na">— non-TF</td><td>GF hepa pickle saved; CO blocked</td></tr>
+        <tr><td class="td-g">CEBPA OE + RELA KO</td><td>Hepatocyte</td><td><span class="pri-high">HIGH</span></td><td class="status-todo">✗ not run</td><td class="status-done">✓ done (0.209)</td><td>GF combo job still needed</td></tr>
+        <tr><td class="td-g">CEBPA OE + SPP1 KO</td><td>Hepa + Mac</td><td><span class="pri-high">HIGH</span></td><td class="status-todo">✗ not done</td><td class="status-na">— non-TF (SPP1)</td><td>Not started; most novel HIGH combo in strategy</td></tr>
+        <tr><td class="td-g">HIF1A + NDRG1 KO</td><td>Hepatocyte</td><td><span class="pri-med">MED</span></td><td class="status-todo">✗</td><td class="status-todo">✗</td><td>—</td></tr>
+        <tr><td class="td-g">RELA + RELB KO</td><td>Hepa + Mac</td><td><span class="pri-med">MED</span></td><td class="status-todo">✗</td><td class="status-todo">✗</td><td>—</td></tr>
+        <tr><td class="td-g">MDK + NCL KO</td><td>Hepa + T/NK</td><td><span class="pri-med">MED</span></td><td class="status-todo">✗</td><td class="status-na">— non-TF (MDK)</td><td>GF can run; CO blocked by MDK</td></tr>
+        <tr><td class="td-g">HIF1A + PLAUR KO</td><td>Hepatocyte</td><td><span class="pri-med">MED</span></td><td class="status-todo">✗</td><td class="status-na">— non-TF (PLAUR)</td><td>GF only</td></tr>
+        <tr><td class="td-g">RFXAP + SPP1 KO</td><td>Hepa + Mac</td><td><span class="pri-med">MED</span></td><td class="status-todo">✗</td><td class="status-na">— non-TF (SPP1)</td><td>RFXAP side via CO; whole combo via GF</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════════ -->
+<section id="phase2">
+  <div class="sec-head">
+    <div class="sec-num high">2</div>
+    <h2>Phase 2 — Remaining HIGH-priority Compute</h2>
+    <span class="phase-badge pb-high">~1 working day</span>
+  </div>
+
+  <div class="phase-summary">
+    <h3>Phase 2 summary</h3>
+    <div class="ps-grid">
+      <div class="ps-item"><div class="v">4</div><div class="l">GPU compute jobs</div></div>
+      <div class="ps-item"><div class="v">~80 min</div><div class="l">GPU time</div></div>
+      <div class="ps-item"><div class="v">~4–6 h</div><div class="l">Coding (centroid)</div></div>
+      <div class="ps-item"><div class="v" style="color:var(--cyan)">~$3.50</div><div class="l">Est. API cost</div></div>
+    </div>
+  </div>
+
+  <!-- Task 1 -->
+  <div class="task" id="t1">
+    <div class="task-head" onclick="toggle('t1')">
+      <div class="task-num high-n">T1</div>
+      <div class="task-info">
+        <div class="task-title">T/NK RELA KO — Geneformer scoring</div>
+        <div class="task-sub">
+          <span>T cell / NK cells</span>
+          <span class="pill pill-gf">Geneformer</span>
+          <span style="color:var(--accent5);font-size:11px;font-weight:700">HIGH PRIORITY</span>
+        </div>
+      </div>
+      <div class="task-meta">
+        <span class="pill-time">⏱ ~20 min GPU</span>
+        <span class="pill-credit">💳 ~$0.12 Sonnet</span>
+      </div>
+      <div class="task-expand">▼</div>
+    </div>
+    <div class="task-body" id="t1-body">
+      <div class="why-box">
+        <h4>Why this task</h4>
+        <p>The strategy requires RELA KO across all three compartments (hepatocyte, macrophage, T/NK) because NF-κB regulates T cell exhaustion and cytotoxic function. CellOracle has already confirmed RELA KO causes large trajectory shifts in T/NK clusters 7, 9, 14 (0.42–0.53 magnitude). However, we don't know the <strong>direction</strong> — does silencing RELA push T/NK cells toward a more cytotoxic/effector state (desirable) or an aberrant non-functional state? Geneformer with a goal_state_shift (HCC/exhausted → Normal/effector) answers this. This is the only remaining HIGH-priority single-gene GF job.</p>
+      </div>
+      <div class="how-box">
+        <h4>How it is done</h4>
+        <ul>
+          <li>Add T/NK RELA KO job to <code>run_geneformer_high.py</code> JOBS list</li>
+          <li>Need: tokenized T/NK dataset + state embeddings for the T/NK goal (exhausted → effector, keyed off <code>obs.condition</code> or cell state label)</li>
+          <li>Settings: <code>perturb_type="delete"</code>, <code>genes_to_perturb=[ENSEMBL["RELA"]]</code>, <code>filter_data={"condition": ["HCC"]}</code>, <code>forward_batch_size=8</code>, <code>max_ncells=2000</code>, <code>nproc=1</code></li>
+          <li>Run inside <code>geneformer:local</code> container — same docker command as Phase 1</li>
+          <li>Output: <code>stats/tnk_RELA_KO/tnk_RELA_KO.csv</code> with Shift_to_goal_end</li>
+        </ul>
+      </div>
+      <div class="dep-box"><h4>Dependencies</h4><p>T/NK h5ad export must have <code>obs.condition</code> or equivalent state label usable as start/goal state. If not present, a pseudo-state label from Seurat clusters may be needed.</p></div>
+    </div>
+  </div>
+
+  <!-- Task 2 -->
+  <div class="task" id="t2">
+    <div class="task-head" onclick="toggle('t2')">
+      <div class="task-num high-n">T2</div>
+      <div class="task-info">
+        <div class="task-title">CEBPA OE + RELA KO combo — Geneformer</div>
+        <div class="task-sub">
+          <span>Hepatocyte</span>
+          <span class="pill pill-gf">Geneformer</span>
+          <span style="color:var(--accent5);font-size:11px;font-weight:700">HIGH PRIORITY</span>
+        </div>
+      </div>
+      <div class="task-meta">
+        <span class="pill-time">⏱ ~20 min GPU</span>
+        <span class="pill-credit">💳 ~$0.08 Sonnet</span>
+      </div>
+      <div class="task-expand">▼</div>
+    </div>
+    <div class="task-body" id="t2-body">
+      <div class="why-box">
+        <h4>Why this task</h4>
+        <p>The strategy calls CEBPA OE + RELA KO the "predicted strongest de-malignification signal" — CEBPA pushes hepatocytes toward normal differentiation while RELA KO removes the inflammatory block. CellOracle already ran this combination (grand mean 0.209), but we critically need the GF directional score: does this combo move cells toward Normal more effectively than CEBPA OE alone (+6.41e-5)? This is the one HIGH combo where CO is done but GF has not been run. The raw perturb data will unlock the stats.</p>
+      </div>
+      <div class="how-box">
+        <h4>How it is done</h4>
+        <ul>
+          <li>Add to JOBS list: <code>(hepa_dataset, "hepa_CEBPA_OE_RELA_KO", "overexpress", [ENSEMBL["CEBPA"]], 1, ENSEMBL["RELA"], HEPA_STATES, hepa_embs, "HCC")</code></li>
+          <li>Note: Geneformer's combo mechanism: anchor gene = RELA (to be deleted), paired gene = CEBPA (to be overexpressed) — but the API uses same <code>perturb_type</code> for both; check if mixed-type (OE + KO) is supported or needs two separate single-gene runs intersected</li>
+          <li>If mixed-type not supported: run separately as two jobs (already done: CEBPA_OE ✓, RELA_KO ✓) and compute intersection of their DEG lists post-hoc</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- Task 3 -->
+  <div class="task" id="t3">
+    <div class="task-head" onclick="toggle('t3')">
+      <div class="task-num high-n">T3</div>
+      <div class="task-info">
+        <div class="task-title">CEBPA OE + SPP1 KO combo — Geneformer (Hepatocyte + Macrophage)</div>
+        <div class="task-sub">
+          <span>Hepatocyte, Macrophage</span>
+          <span class="pill pill-gf">Geneformer</span>
+          <span style="color:var(--accent5);font-size:11px;font-weight:700">HIGH PRIORITY</span>
+        </div>
+      </div>
+      <div class="task-meta">
+        <span class="pill-time">⏱ ~40 min GPU (2 jobs)</span>
+        <span class="pill-credit">💳 ~$0.12 Sonnet</span>
+      </div>
+      <div class="task-expand">▼</div>
+    </div>
+    <div class="task-body" id="t3-body">
+      <div class="why-box">
+        <h4>Why this task</h4>
+        <p>The strategy labels this "the most novel combination" — CEBPA OE re-differentiates tumour hepatocytes (cell-intrinsic) while SPP1 KO in macrophages removes the immune exclusion barrier (cell-extrinsic). These are two parallel mechanisms operating in different cell types, and their combination models a dual therapeutic approach. Neither CellOracle nor Geneformer has been run for this combo yet. It is the <strong>only HIGH-priority combo with zero data</strong>.</p>
+      </div>
+      <div class="how-box">
+        <h4>How it is done</h4>
+        <ul>
+          <li><strong>Hepatocyte job:</strong> CEBPA OE as anchor + SPP1 KO as pair — but SPP1 is not in the tokenizer as a TF rank target in the same way; run CEBPA OE on hepatocyte dataset (already exists) and cross-reference with SPP1 KO mac shift data post-hoc to compute combined signature</li>
+          <li><strong>Macrophage job:</strong> Add <code>(mac_dataset, "mac_CEBPA_OE_SPP1_KO", "delete", [ENSEMBL["SPP1"]], 0, None, MAC_STATES, mac_embs, "HCC")</code> — SPP1 KO on mac (already done!); CEBPA OE on mac if relevant</li>
+          <li>For cross-cell-type combo: compute synergy by comparing the union of their respective perturbation signatures, not a single combined forward pass (cells are different types)</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- Task 4 -->
+  <div class="task" id="t4">
+    <div class="task-head" onclick="toggle('t4')">
+      <div class="task-num high-n">T4</div>
+      <div class="task-info">
+        <div class="task-title">Manual centroid analysis of 4 existing combo GF pickles</div>
+        <div class="task-sub">
+          <span>HIF1A+RELA KO, SPP1+CD44 KO (×2), PLAUR+PLAU KO</span>
+          <span class="pill pill-py">Python / CPU</span>
+          <span style="color:var(--accent5);font-size:11px;font-weight:700">HIGH PRIORITY</span>
+        </div>
+      </div>
+      <div class="task-meta">
+        <span class="pill-time">⏱ ~4–6 h (coding)</span>
+        <span class="pill-credit">💳 ~$1.20 Sonnet + $0.60 Opus</span>
+      </div>
+      <div class="task-expand">▼</div>
+    </div>
+    <div class="task-body" id="t4-body">
+      <div class="why-box">
+        <h4>Why this task</h4>
+        <p>Four HIGH-priority combo jobs already ran and saved raw perturbed embedding pickles — but <code>InSilicoPerturberStats</code> in Geneformer V2 does not support <code>goal_state_shift</code> for combos. The data exists on disk. By re-implementing the centroid distance calculation manually (which is what the stats function does internally), we can extract <code>Shift_to_goal_end</code> for all 4 combos without re-running GPU inference. This is the most efficient analysis step available right now — it unlocks directional scoring for HIF1A+RELA KO (the highest CellOracle combo at 0.385) at zero GPU cost.</p>
+      </div>
+      <div class="how-box">
+        <h4>How it is done</h4>
+        <ul>
+          <li>Load each combo pickle: <code>cell_embs_dict = pickle.load(open("perturb/hepa_HIF1A_RELA_KO/...raw.pickle", "rb"))</code></li>
+          <li>Load the Normal state embedding centroid from <code>embeddings/hepatocyte_state_embs.pickle</code> (already cached)</li>
+          <li>For each perturbed cell, compute cosine distance or Euclidean distance to the Normal centroid and the HCC centroid</li>
+          <li>Shift = mean(dist_to_Normal_perturbed) − mean(dist_to_Normal_unperturbed). Positive = perturbed cells are closer to Normal.</li>
+          <li>Compare against the unperturbed embedding (from the tokenized dataset, run a baseline forward pass if not cached)</li>
+          <li>Write a ~50-line Python script; run inside the <code>geneformer:local</code> container; output 4 CSV rows equivalent to the single-gene stats files</li>
+        </ul>
+        <pre>import pickle, numpy as np
+# load combo embeddings
+embs = pickle.load(open("perturb/hepa_HIF1A_RELA_KO/...raw.pickle","rb"))
+# load state centroids
+states = pickle.load(open("embeddings/hepatocyte_state_embs.pickle","rb"))
+normal_centroid = states["Normal"]   # shape [1, 512]
+hcc_centroid    = states["HCC"]
+# compute shift for each cell
+perturbed_arr = np.vstack(list(embs.values()))
+dist_normal = np.linalg.norm(perturbed_arr - normal_centroid, axis=1)
+dist_hcc    = np.linalg.norm(perturbed_arr - hcc_centroid, axis=1)
+shift = np.mean(dist_hcc) - np.mean(dist_normal)  # positive = toward Normal</pre>
+      </div>
+      <div class="dep-box"><h4>Dependencies</h4><p>Geneformer state embedding pickle must exist at <code>results/geneformer/embeddings/hepatocyte_state_embs.pickle</code> and <code>macrophage_state_embs.pickle</code>. Both exist from Phase 1.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════════ -->
+<section id="phase3">
+  <div class="sec-head">
+    <div class="sec-num med">3</div>
+    <h2>Phase 3 — MED-priority Compute</h2>
+    <span class="phase-badge pb-med">~2–3 working days</span>
+  </div>
+
+  <div class="phase-summary">
+    <h3>Phase 3 summary</h3>
+    <div class="ps-grid">
+      <div class="ps-item"><div class="v">15</div><div class="l">GF jobs (~5 h GPU)</div></div>
+      <div class="ps-item"><div class="v">13</div><div class="l">CO jobs (~2 h GPU)</div></div>
+      <div class="ps-item"><div class="v">2</div><div class="l">New oracle builds</div></div>
+      <div class="ps-item"><div class="v" style="color:var(--cyan)">~$8–12</div><div class="l">Est. API cost</div></div>
+    </div>
+  </div>
+
+  <!-- Task 5 -->
+  <div class="task" id="t5">
+    <div class="task-head" onclick="toggle('t5')">
+      <div class="task-num med-n">T5</div>
+      <div class="task-info">
+        <div class="task-title">Build Stellate (CAF) CellOracle — new cell type</div>
+        <div class="task-sub"><span>Stellate cells</span><span class="pill pill-co">CellOracle</span></div>
+      </div>
+      <div class="task-meta">
+        <span class="pill-time">⏱ ~60–90 min GPU</span>
+        <span class="pill-credit">💳 ~$0.25 Sonnet</span>
+      </div>
+      <div class="task-expand">▼</div>
+    </div>
+    <div class="task-body" id="t5-body">
+      <div class="why-box">
+        <h4>Why this task</h4>
+        <p>Stellate cells (cancer-associated fibroblasts, CAFs) are the source of PLAU (uPA) paracrine signalling that activates PLAUR on hepatocytes. SDC1/SDC4 on CAFs also dock MDK. The strategy requires PLAU KO, SDC1 KO, and SDC4 KO in stellate cells — all CellOracle targets. None of these can run without first building the Stellate oracle. This oracle build is the prerequisite gating tasks T12, T13, T14.</p>
+      </div>
+      <div class="how-box">
+        <h4>How it is done</h4>
+        <ul>
+          <li>Input: <code>celloracle_stellate.h5ad</code> — must have log1p-normalised counts in <code>.X</code>, <code>nCount_RNA</code> in <code>.obs</code>, <code>seurat_clusters</code> or equivalent, and a 2D UMAP embedding</li>
+          <li>Run <code>prepare_adata("celloracle_stellate.h5ad", subsample=10000)</code> — HVG selection (2000), back-convert to raw counts, compute neighbors</li>
+          <li>Run <code>build_oracle(adata, base_grn)</code> — import as raw count, PCA (50 dims), kNN imputation (k=50), fit GRN (α=10)</li>
+          <li>Save oracle to <code>results/celloracle/stellate/stellate_oracle_base.pickle</code> for reuse across all 3 stellate perturbations</li>
+          <li>Time breakdown: load+HVG ~2 min, back-convert ~1 min, neighbors ~5 min, oracle build+kNN ~30–45 min, GRN fit ~10–20 min</li>
+        </ul>
+      </div>
+      <div class="dep-box"><h4>Dependencies</h4><p><code>celloracle_stellate.h5ad</code> must be exported from Seurat. Verify it has X_harmony embedding and seurat_clusters.</p></div>
+    </div>
+  </div>
+
+  <!-- Task 6 -->
+  <div class="task" id="t6">
+    <div class="task-head" onclick="toggle('t6')">
+      <div class="task-num med-n">T6</div>
+      <div class="task-info">
+        <div class="task-title">Build Cholangiocyte CellOracle — new cell type</div>
+        <div class="task-sub"><span>Cholangiocyte</span><span class="pill pill-co">CellOracle</span></div>
+      </div>
+      <div class="task-meta">
+        <span class="pill-time">⏱ ~60–90 min GPU</span>
+        <span class="pill-credit">💳 ~$0.25 Sonnet</span>
+      </div>
+      <div class="task-expand">▼</div>
+    </div>
+    <div class="task-body" id="t6-body">
+      <div class="why-box">
+        <h4>Why this task</h4>
+        <p>Cholangiocytes (bile duct cells) are a source of MDK paracrine signalling to hepatocytes in HCC. The strategy tests whether cholangiocyte-derived MDK maintains HCC. MDK is not a TF, so CellOracle cannot simulate it — but Geneformer CAN. The cholangiocyte CellOracle build here is primarily needed to serve any TF perturbations in that cell type in the future. If no TFs need to be tested in cholangiocytes, this build may be deferred. For now it is included as it enables the full strategy scope.</p>
+      </div>
+      <div class="how-box">
+        <h4>How it is done</h4>
+        <p>Same procedure as T5 but using <code>celloracle_cholangiocyte.h5ad</code>. Cholangiocyte clusters tend to be smaller (~5k–15k cells); subsample to 8000. GRN fitting may be faster due to fewer clusters.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Task 7 -->
+  <div class="task" id="t7">
+    <div class="task-head" onclick="toggle('t7')">
+      <div class="task-num med-n">T7</div>
+      <div class="task-info">
+        <div class="task-title">NDRG1 KO — Geneformer + CellOracle (Hepatocyte)</div>
+        <div class="task-sub"><span>Hepatocyte</span><span class="pill pill-both">Both tools</span></div>
+      </div>
+      <div class="task-meta">
+        <span class="pill-time">⏱ ~30 min (20 min GF + 10 min CO)</span>
+        <span class="pill-credit">💳 ~$0.20 Sonnet</span>
+      </div>
+      <div class="task-expand">▼</div>
+    </div>
+    <div class="task-body" id="t7-body">
+      <div class="why-box">
+        <h4>Why this task</h4>
+        <p>NDRG1 is a direct HIF1A downstream stress effector — HIF1A transcriptionally induces NDRG1 under hypoxia in HCC. The strategy frames NDRG1 KO as an <em>epistasis test</em>: if NDRG1 is the obligate effector of HIF1A stress adaptation, then NDRG1 KO should phenocopy HIF1A KO (similar Geneformer shift, similar CellOracle velocity). If NDRG1 acts independently, the effects will differ. This comparison directly resolves whether NDRG1 is a viable therapeutic target independently of HIF1A, which has major implications for druggability (NDRG1 may be easier to target pharmacologically than HIF1A directly).</p>
+      </div>
+      <div class="how-box">
+        <h4>How it is done</h4>
+        <ul>
+          <li><strong>Geneformer:</strong> Add <code>hepa_NDRG1_KO</code> to the MED job list. ENSEMBL ID for NDRG1 = <code>ENSG00000104419</code>. Standard delete perturbation, filter to HCC cells.</li>
+          <li><strong>CellOracle:</strong> Note — NDRG1 is technically a stress-response gene and IS included in some promoter GRN databases. Verify it is in the base GRN before running. If present: <code>run_single(oracle, "NDRG1", 0, "hepa", hepa_out)</code> — oracle already exists from Phase 1, so this takes ~10 min.</li>
+          <li>Compare NDRG1 KO vs HIF1A KO: if shift values are similar (within 2×), NDRG1 is likely the dominant effector.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- Task 8 -->
+  <div class="task" id="t8">
+    <div class="task-head" onclick="toggle('t8')">
+      <div class="task-num med-n">T8</div>
+      <div class="task-info">
+        <div class="task-title">RELB KO — Geneformer + CellOracle (Hepatocyte + Macrophage)</div>
+        <div class="task-sub"><span>Hepatocyte, Macrophage</span><span class="pill pill-both">Both tools</span></div>
+      </div>
+      <div class="task-meta">
+        <span class="pill-time">⏱ ~60 min (4 × 20 min GF, 2 × 10 min CO)</span>
+        <span class="pill-credit">💳 ~$0.30 Sonnet</span>
+      </div>
+      <div class="task-expand">▼</div>
+    </div>
+    <div class="task-body" id="t8-body">
+      <div class="why-box">
+        <h4>Why this task</h4>
+        <p>RELB is the non-canonical NF-κB subunit (part of the alternative NF-κB pathway). RELA KO already showed a negative Geneformer shift — surprising result suggesting canonical NF-κB is partly homeostatic. RELB KO tests the <em>alternative</em> NF-κB arm separately. In HCC, the non-canonical pathway (RELB/NF-κB2) drives immunosuppressive TAM polarisation and stellate activation. If RELB KO shows a positive Geneformer shift (unlike RELA), it suggests the non-canonical arm is the therapeutically actionable target, not canonical NF-κB. This distinction is clinically critical because RELB-specific inhibitors exist.</p>
+      </div>
+      <div class="how-box">
+        <h4>How it is done</h4>
+        <ul>
+          <li>ENSEMBL ID for RELB: <code>ENSG00000104856</code></li>
+          <li>Add 2 GF jobs: <code>hepa_RELB_KO</code> and <code>mac_RELB_KO</code> to the MED script</li>
+          <li>Both hepatocyte and macrophage oracles already exist — add RELB to CellOracle run list (it IS a TF, will be in base GRN)</li>
+          <li>Run 2 CO sims using existing oracles: ~10 min each</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- Task 9 -->
+  <div class="task" id="t9">
+    <div class="task-head" onclick="toggle('t9')">
+      <div class="task-num med-n">T9</div>
+      <div class="task-info">
+        <div class="task-title">NFKB1 KO — CellOracle only (Hepatocyte + Macrophage)</div>
+        <div class="task-sub"><span>Hepatocyte, Macrophage</span><span class="pill pill-co">CellOracle</span></div>
+      </div>
+      <div class="task-meta">
+        <span class="pill-time">⏱ ~20 min CO (reuse oracles)</span>
+        <span class="pill-credit">💳 ~$0.10 Sonnet</span>
+      </div>
+      <div class="task-expand">▼</div>
+    </div>
+    <div class="task-body" id="t9-body">
+      <div class="why-box">
+        <h4>Why this task</h4>
+        <p>NFKB1 encodes p50, which forms the canonical NF-κB heterodimer (p50-p65/RELA). p50 KO tests the <em>DNA-binding arm</em> of canonical NF-κB separately from the transactivation arm (RELA). In many contexts, p50 homodimers actually act as transcriptional repressors — NFKB1 KO can therefore have paradoxical pro-inflammatory effects. The strategy correctly assigns this to CellOracle only (GRN-propagation captures the downstream transcriptional effects of a TF loss better than Geneformer's token rank for such complex logic). Both oracles already exist.</p>
+      </div>
+      <div class="how-box">
+        <h4>How it is done</h4>
+        <p>Add <code>run_single(oracle, "NFKB1", 0, "hepa", hepa_out)</code> and equivalent for mac. NFKB1 IS a TF and should be in the base GRN. Reuse existing hepatocyte and macrophage oracle objects. Total compute ~20 min for both.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Task 10 -->
+  <div class="task" id="t10">
+    <div class="task-head" onclick="toggle('t10')">
+      <div class="task-num med-n">T10</div>
+      <div class="task-info">
+        <div class="task-title">MDK KO — Geneformer (Cholangiocyte + Hepatocyte)</div>
+        <div class="task-sub"><span>Cholangiocyte, Hepatocyte</span><span class="pill pill-gf">Geneformer</span></div>
+      </div>
+      <div class="task-meta">
+        <span class="pill-time">⏱ ~40 min GPU (2 GF jobs)</span>
+        <span class="pill-credit">💳 ~$0.25 Sonnet</span>
+      </div>
+      <div class="task-expand">▼</div>
+    </div>
+    <div class="task-body" id="t10-body">
+      <div class="why-box">
+        <h4>Why this task</h4>
+        <p>MDK (Midkine) is a heparin-binding growth factor overexpressed in HCC. It signals through ALK and PTPRZ1 to drive proliferation, survival and immune evasion. Two separate cell-type tests are needed: (1) <strong>Cholangiocyte MDK KO</strong> tests whether bile duct cells are a niche source of MDK for HCC maintenance — this tests the biliary-tumour paracrine axis unique to this dataset. (2) <strong>Hepatocyte MDK KO</strong> tests autocrine MDK-ALK/PTPRZ1 growth loop. Comparing the two shift magnitudes tells us which cell type is the dominant MDK source driving HCC. MDK is NOT a TF — CellOracle cannot run it. Geneformer is the only option.</p>
+      </div>
+      <div class="how-box">
+        <h4>How it is done</h4>
+        <ul>
+          <li>ENSEMBL ID for MDK: <code>ENSG00000108175</code></li>
+          <li>Cholangiocyte requires a new Geneformer dataset: tokenize <code>geneformer_cholangiocyte.h5ad</code> and compute state embeddings (goal state = Normal cholangiocyte)</li>
+          <li>Hepatocyte MDK KO: add to existing hepatocyte dataset — no re-tokenization needed</li>
+          <li>Add 2 jobs to MED script; run in geneformer container</li>
+        </ul>
+      </div>
+      <div class="dep-box"><h4>Dependencies</h4><p><code>geneformer_cholangiocyte.h5ad</code> must be exported from Seurat and have raw counts in <code>.X</code>. A Normal reference for cholangiocytes is needed to define the goal state (e.g., non-PVTT conditions = Normal).</p></div>
+    </div>
+  </div>
+
+  <!-- Task 11 -->
+  <div class="task" id="t11">
+    <div class="task-head" onclick="toggle('t11')">
+      <div class="task-num med-n">T11</div>
+      <div class="task-info">
+        <div class="task-title">RFXAP KO — CellOracle + Geneformer (Hepatocyte + Macrophage)</div>
+        <div class="task-sub"><span>Hepatocyte, Macrophage</span><span class="pill pill-both">Both tools</span></div>
+      </div>
+      <div class="task-meta">
+        <span class="pill-time">⏱ ~60 min (4 GF jobs + 2 CO sims)</span>
+        <span class="pill-credit">💳 ~$0.35 Sonnet</span>
+      </div>
+      <div class="task-expand">▼</div>
+    </div>
+    <div class="task-body" id="t11-body">
+      <div class="why-box">
+        <h4>Why this task</h4>
+        <p>RFXAP is the novel TF inclusion in this strategy — it governs MHC class II gene expression. HCC evades CD4+ T cell surveillance by silencing RFXAP, which collapses HLA-DR/DQ/DP expression on tumour cells and TAMs. RFXAP KO in the strategy is testing whether <em>this silencing is already present</em> — i.e., knocking it out further should have minimal effect if it is already inactive in tumour cells, but significant effect in cells where it is still active. CellOracle is the primary tool (it can propagate TF loss through the MHC-II gene network). Geneformer is secondary confirmation. Both hepatocyte and macrophage oracles already exist.</p>
+      </div>
+      <div class="how-box">
+        <h4>How it is done</h4>
+        <ul>
+          <li>CellOracle: <code>run_single(oracle, "RFXAP", 0, "hepa/mac", out)</code> — RFXAP is a TF, should be in base GRN. If not present (it is a less-common TF), check with <code>"RFXAP" in oracle.adata.var_names</code> and add to REQUIRED_GENES list</li>
+          <li>Geneformer: ENSEMBL ID for RFXAP = <code>ENSG00000064490</code>. Add 2 GF jobs (hepa + mac)</li>
+          <li>Expected result: if RFXAP is already silenced in HCC, KO will show near-zero shift. If it is active in some subpopulations, specific clusters will show high shift.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- Task 12 -->
+  <div class="task" id="t12">
+    <div class="task-head" onclick="toggle('t12')">
+      <div class="task-num med-n">T12</div>
+      <div class="task-info">
+        <div class="task-title">NCL KO — CellOracle (T/NK cells)</div>
+        <div class="task-sub"><span>T cell / NK</span><span class="pill pill-co">CellOracle</span></div>
+      </div>
+      <div class="task-meta">
+        <span class="pill-time">⏱ ~10 min CO (reuse T/NK oracle)</span>
+        <span class="pill-credit">💳 ~$0.08 Sonnet</span>
+      </div>
+      <div class="task-expand">▼</div>
+    </div>
+    <div class="task-body" id="t12-body">
+      <div class="why-box">
+        <h4>Why this task</h4>
+        <p>NCL (Nucleolin) is the surface receptor on T/NK cells that binds MDK, mediating MDK-driven immunosuppression. By silencing NCL on T/NK cells, we test whether removing the MDK receptor de-represses cytotoxic T cell activity (predicted: upregulation of GZMB, IFNG, PRF1). This is the T/NK side of the MDK-NCL immune checkpoint axis. The T/NK CellOracle oracle already exists from the RELA KO run in Phase 1 — this is a ~10 minute job.</p>
+      </div>
+      <div class="how-box">
+        <h4>How it is done</h4>
+        <p>NCL is widely expressed and is in the base GRN as a target gene but may not be a classical TF. Verify: <code>"NCL" in oracle.adata.var_names</code>. If present as a GRN node: <code>run_single(tnk_oracle, "NCL", 0, "tnk", tnk_out)</code>. If NCL is not a TF in the base GRN (likely), this becomes Geneformer-only. Add <code>tnk_NCL_KO</code> GF job as fallback.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Task 13-15 combined -->
+  <div class="task" id="t13">
+    <div class="task-head" onclick="toggle('t13')">
+      <div class="task-num med-n">T13</div>
+      <div class="task-info">
+        <div class="task-title">SDC1 KO + SDC4 KO — CellOracle (Stellate / CAF)</div>
+        <div class="task-sub"><span>Stellate cells</span><span class="pill pill-co">CellOracle</span></div>
+      </div>
+      <div class="task-meta">
+        <span class="pill-time">⏱ ~20 min CO (after oracle built)</span>
+        <span class="pill-credit">💳 ~$0.12 Sonnet</span>
+      </div>
+      <div class="task-expand">▼</div>
+    </div>
+    <div class="task-body" id="t13-body">
+      <div class="why-box">
+        <h4>Why this task</h4>
+        <p>Syndecans (SDC1 = CD138, SDC4) are heparan sulphate proteoglycans on CAF surfaces that act as MDK co-receptors — they dock MDK and present it to signalling receptors. SDC1/SDC4 KO in stellate cells tests the fibrogenic MDK-syndecan axis: does removing MDK docking sites on CAFs attenuate TGF-β / COL1A1 / ACTA2 driven fibrosis downstream? This is a mechanistic test of the MDK-driven stroma remodelling hypothesis unique to this strategy. Both are heparan proteoglycan genes; SDC4 has known TF-binding sites and may appear in the base GRN.</p>
+      </div>
+      <div class="how-box">
+        <h4>How it is done</h4>
+        <p>Run after Stellate oracle is built (T5). <code>run_single(stellate_oracle, "SDC1", 0, ...)</code> and <code>run_single(stellate_oracle, "SDC4", 0, ...)</code>. Note: SDC1/SDC4 may not be TFs in the base GRN — check presence first. If not present, this reduces to a Geneformer-only analysis (add GF stellate jobs if a stellate h5ad for GF is available).</p>
+      </div>
+      <div class="dep-box"><h4>Dependencies</h4><p>Requires Stellate oracle (Task T5).</p></div>
+    </div>
+  </div>
+
+  <!-- MED Combos -->
+  <div class="task" id="t14">
+    <div class="task-head" onclick="toggle('t14')">
+      <div class="task-num med-n">T14</div>
+      <div class="task-info">
+        <div class="task-title">All MED-priority combo perturbations (5 combos × GF + CO where applicable)</div>
+        <div class="task-sub">
+          <span>HIF1A+NDRG1, RELA+RELB, MDK+NCL, HIF1A+PLAUR, RFXAP+SPP1</span>
+          <span class="pill pill-both">Both tools</span>
+        </div>
+      </div>
+      <div class="task-meta">
+        <span class="pill-time">⏱ ~3 h GPU (8 GF + 3 CO)</span>
+        <span class="pill-credit">💳 ~$0.80 Sonnet</span>
+      </div>
+      <div class="task-expand">▼</div>
+    </div>
+    <div class="task-body" id="t14-body">
+      <div class="why-box">
+        <h4>Why these combos (grouped)</h4>
+        <p><strong>HIF1A + NDRG1:</strong> Epistasis test — if NDRG1 is HIF1A's obligate effector, double KO should not be additive beyond single KO.<br>
+        <strong>RELA + RELB:</strong> Pan-NF-κB shutdown; tests whether canonical + non-canonical arms have redundant or additive functions in HCC.<br>
+        <strong>MDK + NCL:</strong> Removes both the MDK ligand (hepatocyte) and the MDK receptor NCL (T/NK) — expected maximum T cell de-repression.<br>
+        <strong>HIF1A + PLAUR:</strong> Epistasis — PLAUR is transcriptionally induced by HIF1A. Tests if PLAUR is the obligate invasion effector downstream of hypoxia.<br>
+        <strong>RFXAP + SPP1:</strong> Dual immune evasion disruption — restores antigen presentation (RFXAP axis) + removes immune exclusion (SPP1 axis); expected most complete immune reactivation combo.</p>
+      </div>
+      <div class="how-box">
+        <h4>How they are done</h4>
+        <ul>
+          <li>All 8 GF combo jobs: add to MED Geneformer script. Combos where both genes are present in GF vocab = straightforward; cross-cell-type combos (MDK+NCL) = separate cell-type runs intersected post-hoc</li>
+          <li>CO combos (only where BOTH genes are TFs): RELA+RELB (both TFs ✓), HIF1A+NDRG1 (NDRG1 may be in GRN ✓)</li>
+          <li>Centroid analysis script from T4 extended to cover all new combo pickles</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════════ -->
+<section id="phase4">
+  <div class="sec-head">
+    <div class="sec-num val">4</div>
+    <h2>Phase 4 — Validation Framework (Strategy Section 7)</h2>
+    <span class="phase-badge pb-val">~11–16 working days</span>
+  </div>
+
+  <div class="phase-summary">
+    <h3>Phase 4 summary</h3>
+    <div class="ps-grid">
+      <div class="ps-item"><div class="v">6</div><div class="l">Validation steps</div></div>
+      <div class="ps-item"><div class="v">~3–4 wks</div><div class="l">Total wall-clock</div></div>
+      <div class="ps-item"><div class="v">Sonnet</div><div class="l">Primary model</div></div>
+      <div class="ps-item"><div class="v" style="color:var(--cyan)">~$25–35</div><div class="l">Est. API cost</div></div>
+    </div>
+  </div>
+
+  <div class="callout callout-info">
+    <strong>Critical path note:</strong> Start Spatial back-projection (V6) as soon as HIGH-priority DEG list is available from V1. It is the longest task (~2–3 days) and can run <em>in parallel</em> with Phase 3 MED compute. Don't wait for MED jobs to finish before starting V1–V3.
+  </div>
+
+  <!-- V1 -->
+  <div class="task" id="v1">
+    <div class="task-head" onclick="toggle('v1')">
+      <div class="task-num val-n">V1</div>
+      <div class="task-info">
+        <div class="task-title">Cross-tool DEG consensus: Geneformer ∩ CellOracle</div>
+        <div class="task-sub"><span>All cell types</span><span class="pill pill-py">Python analysis</span><span style="color:var(--pink);font-size:11px;font-weight:600">VALIDATION</span></div>
+      </div>
+      <div class="task-meta">
+        <span class="pill-time">⏱ ~4–6 h</span>
+        <span class="pill-credit">💳 ~$2.50 Sonnet + $1.50 Opus</span>
+      </div>
+      <div class="task-expand">▼</div>
+    </div>
+    <div class="task-body" id="v1-body">
+      <div class="why-box">
+        <h4>Why this step</h4>
+        <p>The strategy explicitly requires "retain DEGs confirmed by both Geneformer and CellOracle for all HIGH-priority targets". Neither tool alone is sufficient — Geneformer gives embedding-space direction but not specific gene changes; CellOracle gives GRN-propagated downstream gene expression changes but only for TFs. The intersection identifies genes that are: (a) perturbed in Geneformer's token ranking AND (b) predicted downstream targets in CellOracle's GRN propagation. These consensus genes are the highest-confidence perturbation signatures for each target.</p>
+      </div>
+      <div class="how-box">
+        <h4>How it is done</h4>
+        <ul>
+          <li>From Geneformer: for each scored perturbation, extract which gene tokens are most displaced in the perturbed embedding vs baseline (requires access to token-level attribution — use the cell_embs_dict pickles or run a separate attribution analysis)</li>
+          <li>From CellOracle: extract per-cluster simulated expression changes from <code>oracle.adata.layers["simulated_count_matrix"]</code> after <code>simulate_shift()</code>. Compute fold-change per gene per cluster.</li>
+          <li>Intersection: for each perturbation, genes with |log2FC| > 0.5 in CellOracle AND significant rank displacement in Geneformer = consensus signature</li>
+          <li>Run GO/KEGG enrichment on consensus gene sets using <code>gseapy</code> or <code>EnrichR</code> API</li>
+          <li><strong>Opus for synthesis:</strong> Use Claude Opus to interpret enrichment results and write the biological narrative for each perturbation's consensus signature</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- V2 -->
+  <div class="task" id="v2">
+    <div class="task-head" onclick="toggle('v2')">
+      <div class="task-num val-n">V2</div>
+      <div class="task-info">
+        <div class="task-title">CellOracle Markov trajectory / vector-field directionality analysis</div>
+        <div class="task-sub"><span>5 cell types</span><span class="pill pill-co">CellOracle</span></div>
+      </div>
+      <div class="task-meta">
+        <span class="pill-time">⏱ ~15–20 h (3–4 h × 5 cell types)</span>
+        <span class="pill-credit">💳 ~$3.00 Sonnet</span>
+      </div>
+      <div class="task-expand">▼</div>
+    </div>
+    <div class="task-body" id="v2-body">
+      <div class="why-box">
+        <h4>Why this step</h4>
+        <p>CellOracle's shift_magnitude measures HOW MUCH a perturbation changes cell trajectory, but not WHERE it goes. Markov trajectory analysis converts the transition probability matrix (already saved in <code>*_oracle.pickle</code> files) into a directed probability flow that shows which cluster(s) cells tend to move toward after perturbation. This resolves the key discordance identified in Phase 1: RELA KO has huge CellOracle magnitude — Markov analysis will reveal if cells move toward quiescent/dead states (explaining the negative Geneformer shift) or toward normal-like states in specific cluster subpopulations.</p>
+      </div>
+      <div class="how-box">
+        <h4>How it is done</h4>
+        <ul>
+          <li>Load saved oracle.pickle: <code>data = pickle.load(open("HIF1A_oracle.pickle","rb"))</code> — contains <code>transition_prob</code>, <code>delta_embedding</code>, <code>embedding</code></li>
+          <li>Build Markov chain: <code>from celloracle.trajectory import ORACLE; oracle.transition_prob → MarkovChain</code></li>
+          <li>Run <code>oracle.run_markov_chain_simulation(n_steps=100, n_simulations=100)</code> on the saved oracle</li>
+          <li>Compute cluster absorption probability: which cluster does each cell end up in after n steps?</li>
+          <li>Plot absorption probability maps per perturbation — overlay on UMAP coloured by Normal cluster membership</li>
+          <li>Each cell type takes ~3–4 h because Markov simulation on 10k–15k cells with 100 simulations is CPU-intensive</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- V3 -->
+  <div class="task" id="v3">
+    <div class="task-head" onclick="toggle('v3')">
+      <div class="task-num val-n">V3</div>
+      <div class="task-info">
+        <div class="task-title">UMAP overlay plots — perturbed vs control centroid relative to Normal</div>
+        <div class="task-sub"><span>All perturbations</span><span class="pill pill-py">Python / matplotlib</span></div>
+      </div>
+      <div class="task-meta">
+        <span class="pill-time">⏱ ~3–4 h</span>
+        <span class="pill-credit">💳 ~$1.00 Sonnet</span>
+      </div>
+      <div class="task-expand">▼</div>
+    </div>
+    <div class="task-body" id="v3-body">
+      <div class="why-box">
+        <h4>Why this step</h4>
+        <p>Numerical Shift_to_goal_end values are hard to interpret alone. A UMAP overlay showing the perturbed cell centroid, the control HCC centroid, and the Normal centroid as three points — with an arrow from HCC→Perturbed — makes the direction and magnitude of each perturbation immediately interpretable to reviewers. This is the key figure for the paper showing that CEBPA OE moves hepatocytes toward Normal while RELA KO moves them away.</p>
+      </div>
+      <div class="how-box">
+        <h4>How it is done</h4>
+        <ul>
+          <li>Project all cell embeddings (from GF forward passes) through UMAP (fit UMAP on the full hepatocyte embedding space)</li>
+          <li>For each perturbation: plot HCC centroid (red), Normal centroid (green), Perturbed centroid (blue), arrow from HCC→Perturbed</li>
+          <li>Use <code>umap-learn</code>; project the 512-dim GF embeddings to 2D; overlay per-perturbation arrows in a grid figure</li>
+          <li>One figure per cell type (3 figures total); 5–7 perturbations per panel</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- V4 -->
+  <div class="task" id="v4">
+    <div class="task-head" onclick="toggle('v4')">
+      <div class="task-num val-n">V4</div>
+      <div class="task-info">
+        <div class="task-title">Combinatorial synergy scoring for all 10 combos</div>
+        <div class="task-sub"><span>All combos</span><span class="pill pill-py">Python analysis</span></div>
+      </div>
+      <div class="task-meta">
+        <span class="pill-time">⏱ ~1 day (~8 h)</span>
+        <span class="pill-credit">💳 ~$1.50 Sonnet + $1.00 Opus</span>
+      </div>
+      <div class="task-expand">▼</div>
+    </div>
+    <div class="task-body" id="v4-body">
+      <div class="why-box">
+        <h4>Why this step</h4>
+        <p>The strategy defines: <strong>synergy index = effect(A+B) / max(effect(A), effect(B))</strong>. Values > 1 = synergy (combo is better than the best single gene). Values ≈ 1 = additivity. Values < 1 = antagonism. For 10 combos across two tools, this generates a 10×2 synergy matrix that directly identifies which combinations to prioritise for wet-lab validation. HIF1A+RELA KO has the highest CellOracle magnitude (0.385) — is it synergistic (> max(0.224, 0.330) = 0.330) or just additive?</p>
+      </div>
+      <div class="how-box">
+        <h4>How it is done</h4>
+        <ul>
+          <li>For Geneformer: synergy = Shift_to_goal_end(A+B) / max(Shift_to_goal_end(A), Shift_to_goal_end(B))</li>
+          <li>For CellOracle: synergy = grand_mean_shift(A+B) / max(grand_mean_shift(A), grand_mean_shift(B))</li>
+          <li>Use cluster-resolved synergy for CellOracle (per cluster, not just grand mean) to capture subpopulation-specific synergy</li>
+          <li>Produce a heatmap of synergy indices × combo × tool</li>
+          <li>Opus synthesis: interpret which combos are synergistic, which are additive, which are antagonistic, and explain the biology</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- V5 -->
+  <div class="task" id="v5">
+    <div class="task-head" onclick="toggle('v5')">
+      <div class="task-num val-n">V5</div>
+      <div class="task-info">
+        <div class="task-title">TCGA-LIHC survival analysis — perturbation gene signatures</div>
+        <div class="task-sub"><span>Bulk RNA / survival</span><span class="pill pill-py">R / Python</span></div>
+      </div>
+      <div class="task-meta">
+        <span class="pill-time">⏱ ~1–2 days (~12–16 h)</span>
+        <span class="pill-credit">💳 ~$3.00 Sonnet + $2.00 Opus</span>
+      </div>
+      <div class="task-expand">▼</div>
+    </div>
+    <div class="task-body" id="v5-body">
+      <div class="why-box">
+        <h4>Why this step</h4>
+        <p>In silico perturbation predictions need clinical validation. The TCGA-LIHC (liver hepatocellular carcinoma) cohort has RNA-seq + survival data for ~370 patients. If CEBPA OE or HIF1A KO shifts cells toward Normal in our in silico model, then HCC patients whose tumours already have high CEBPA expression (or low HIF1A) should have better overall survival. This is the key translational validation step: it moves the analysis from computational prediction to clinical relevance. High-survival-association genes become the top therapeutic targets for the paper.</p>
+      </div>
+      <div class="how-box">
+        <h4>How it is done</h4>
+        <ul>
+          <li>Download TCGA-LIHC from GDC portal or via <code>TCGAbiolinks</code> R package</li>
+          <li>For each perturbation target: compute a gene signature score from the consensus DEG list (V1 output) using ssGSEA or a weighted mean expression score</li>
+          <li>Stratify patients into high/low signature expression (median split)</li>
+          <li>Kaplan-Meier survival curves + log-rank test; Cox proportional hazards for multivariable analysis</li>
+          <li>Tools: R (<code>survival</code>, <code>survminer</code>) or Python (<code>lifelines</code>)</li>
+          <li>Each perturbation target = one K-M plot; create a panel of K-M plots for all HIGH-priority targets</li>
+        </ul>
+      </div>
+      <div class="dep-box"><h4>Dependencies</h4><p>Requires consensus DEG list from V1. Should run after V1 is complete.</p></div>
+    </div>
+  </div>
+
+  <!-- V6 -->
+  <div class="task" id="v6">
+    <div class="task-head" onclick="toggle('v6')">
+      <div class="task-num val-n">V6</div>
+      <div class="task-info">
+        <div class="task-title">Spatial back-projection — MintFlow / STformer onto Visium slides</div>
+        <div class="task-sub"><span>105,046 Visium spots · 39 samples · 8 conditions</span><span class="pill pill-py">Python / R</span></div>
+      </div>
+      <div class="task-meta">
+        <span class="pill-time">⏱ ~2–3 days (~20–30 h)</span>
+        <span class="pill-credit">💳 ~$5.00 Sonnet + $3.00 Opus</span>
+      </div>
+      <div class="task-expand">▼</div>
+    </div>
+    <div class="task-body" id="v6-body">
+      <div class="why-box">
+        <h4>Why this step (most unique feature of this dataset)</h4>
+        <p>This dataset has 39 Visium spatial transcriptomics slides — a rare and powerful resource. Spatial back-projection maps the in silico perturbation gene signatures onto physical tissue coordinates, showing WHERE in the tumour a given perturbation would have the greatest effect. For example: does HIF1A KO affect the hypoxic core (centre of tumour mass) more than the tumour margin? Does SPP1 KO in macrophages preferentially affect the PVTT (portal vein tumour thrombus) zone — a unique feature of this dataset? This is the analysis that elevates the paper from "computational" to "spatially-resolved mechanistic insight".</p>
+      </div>
+      <div class="how-box">
+        <h4>How it is done</h4>
+        <ul>
+          <li><strong>MintFlow approach:</strong> Use the perturbation-induced velocity vectors from CellOracle; project these onto each Visium spot using a deconvolution score (e.g., RCTD or SPOTlight) to weight how much of each spot is the target cell type</li>
+          <li><strong>STformer approach:</strong> Apply Geneformer perturbation shifts directly to Visium spots that have been embedded using spatially-aware Geneformer tokenisation</li>
+          <li>For each perturbation: generate a spatial heatmap of predicted perturbation effect (colour = Shift_to_goal_end × deconvolution weight) on tissue sections</li>
+          <li>Key comparison: PVTT zones vs tumour core vs tumour margin — do perturbation effects differ spatially?</li>
+          <li>Tools: <code>squidpy</code> for spatial analysis, <code>scanpy</code>, Visium slide images via <code>tifffile</code></li>
+          <li><strong>Opus for synthesis:</strong> Interpret spatial patterns and write niche-level biological narrative</li>
+        </ul>
+      </div>
+      <div class="dep-box"><h4>Dependencies</h4><p>Requires 12 H5AD files with spatial coordinates. Visium data must be in <code>adata.obsm["spatial"]</code>. Cell-type deconvolution scores per spot should be pre-computed (RCTD/SPOTlight outputs from Seurat). Start this as soon as HIGH-priority DEG list from V1 is available.</p></div>
+    </div>
+  </div>
+
+  <!-- V7 -->
+  <div class="task" id="v7">
+    <div class="task-head" onclick="toggle('v7')">
+      <div class="task-num val-n">V7</div>
+      <div class="task-info">
+        <div class="task-title">PVTT-specific validation — compare perturbation response in PVTT vs tumour core</div>
+        <div class="task-sub"><span>PVTT zone analysis</span><span class="pill pill-py">Python analysis</span></div>
+      </div>
+      <div class="task-meta">
+        <span class="pill-time">⏱ ~1 day (~8 h)</span>
+        <span class="pill-credit">💳 ~$2.00 Sonnet + $1.00 Opus</span>
+      </div>
+      <div class="task-expand">▼</div>
+    </div>
+    <div class="task-body" id="v7-body">
+      <div class="why-box">
+        <h4>Why this step</h4>
+        <p>PVTT (portal vein tumour thrombus) is a uniquely aggressive HCC phenotype with distinct transcriptional profiles. This dataset contains PVTT samples — a rare advantage. The strategy explicitly calls for comparing perturbation response in PVTT zones versus tumour core. If HIF1A KO has a stronger effect in PVTT (high-hypoxia zone) than in primary tumour, it provides specific therapeutic rationale for HIF1A inhibitors in PVTT-positive HCC patients. This PVTT-specific analysis is a major manuscript differentiator.</p>
+      </div>
+      <div class="how-box">
+        <h4>How it is done</h4>
+        <ul>
+          <li>Subset each cell-type adata object by <code>obs["condition"] == "PVTT"</code> vs <code>"HCC"</code></li>
+          <li>Re-run Geneformer goal_state_shift analysis on PVTT cells only (filter_data = PVTT) — compare Shift_to_goal_end for PVTT vs HCC-core for each perturbation</li>
+          <li>Re-run CellOracle simulations on PVTT-subset oracle OR compare cluster-resolved magnitudes for PVTT-enriched clusters vs non-PVTT clusters</li>
+          <li>Report: delta in perturbation response (PVTT shift − HCC shift) for each target — positive delta = PVTT more responsive = PVTT-specific candidate</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════════ -->
+<section id="credits">
+  <div class="sec-head">
+    <div class="sec-num cost">$</div>
+    <h2>API Cost Estimates</h2>
+    <span class="phase-badge" style="background:rgba(34,211,238,.1);color:var(--cyan);border:1px solid rgba(34,211,238,.2)">Sonnet primary · Opus for synthesis</span>
+  </div>
+
+  <div class="callout callout-info">
+    <strong>Pricing basis:</strong> Claude Sonnet 4.6 — $3/M input tokens + $15/M output tokens. Claude Opus 4.7 — $15/M input + $75/M output. Estimates assume ~30K input / 8K output tokens per coding task (Sonnet) and ~60K input / 15K output per synthesis session (Opus). Costs are for Claude API usage only — not compute/GPU costs.
+  </div>
+
+  <div class="cost-grid">
+    <div class="cost-card">
+      <h3>Phase 2 — HIGH remaining</h3>
+      <div class="price-row"><span class="label">T1: T/NK RELA KO script</span><span class="value">$0.12</span></div>
+      <div class="price-row"><span class="label">T2: CEBPA+RELA combo script</span><span class="value">$0.08</span></div>
+      <div class="price-row"><span class="label">T3: CEBPA+SPP1 script</span><span class="value">$0.12</span></div>
+      <div class="price-row"><span class="label">T4: Centroid analysis (coding) — Sonnet</span><span class="value">$1.20</span></div>
+      <div class="price-row"><span class="label">T4: Synthesis interpretation — Opus</span><span class="value">$0.60</span></div>
+      <div class="price-row" style="font-weight:600"><span class="label" style="color:var(--text)">Phase 2 total</span><span class="value">~$2.12</span></div>
+    </div>
+    <div class="cost-card">
+      <h3>Phase 3 — MED compute</h3>
+      <div class="price-row"><span class="label">T5–T6: Oracle build scripts (×2)</span><span class="value">$0.50</span></div>
+      <div class="price-row"><span class="label">T7–T11: Single-gene scripts (8 jobs)</span><span class="value">$1.20</span></div>
+      <div class="price-row"><span class="label">T12–T13: NCL, SDC scripts</span><span class="value">$0.20</span></div>
+      <div class="price-row"><span class="label">T14: MED combo scripts (5 combos)</span><span class="value">$0.80</span></div>
+      <div class="price-row"><span class="label">MED centroid analysis extension</span><span class="value">$1.50</span></div>
+      <div class="price-row"><span class="label">Phase 3 Opus synthesis</span><span class="value">$1.80</span></div>
+      <div class="price-row" style="font-weight:600"><span class="label" style="color:var(--text)">Phase 3 total</span><span class="value">~$6.00</span></div>
+    </div>
+    <div class="cost-card">
+      <h3>Phase 4 — Validation</h3>
+      <div class="price-row"><span class="label">V1: Cross-tool DEG consensus + enrichment</span><span class="value">$4.00</span></div>
+      <div class="price-row"><span class="label">V2: Markov trajectory scripts</span><span class="value">$3.00</span></div>
+      <div class="price-row"><span class="label">V3: UMAP overlay plots</span><span class="value">$1.00</span></div>
+      <div class="price-row"><span class="label">V4: Synergy scoring + Opus</span><span class="value">$2.50</span></div>
+      <div class="price-row"><span class="label">V5: TCGA-LIHC survival (R/Python)</span><span class="value">$5.00</span></div>
+      <div class="price-row"><span class="label">V6: Spatial back-projection + Opus</span><span class="value">$8.00</span></div>
+      <div class="price-row"><span class="label">V7: PVTT validation + Opus</span><span class="value">$3.00</span></div>
+      <div class="price-row" style="font-weight:600"><span class="label" style="color:var(--text)">Phase 4 total</span><span class="value">~$26.50</span></div>
+    </div>
+    <div class="cost-card">
+      <h3>Model usage breakdown</h3>
+      <div class="price-row"><span class="label">Sonnet (scripts, analysis, coding)</span><span class="value">~$22</span></div>
+      <div class="price-row"><span class="label">Opus (synthesis, interpretation)</span><span class="value">~$12</span></div>
+      <div class="price-row"><span class="label">Haiku (not needed)</span><span class="value">$0</span></div>
+      <div class="price-row"><span class="label">Buffer (debugging, re-runs)</span><span class="value">~$5</span></div>
+      <div class="price-row" style="font-weight:600"><span class="label" style="color:var(--text)">Contingency (+20%)</span><span class="value">~$8</span></div>
+    </div>
+  </div>
+
+  <div class="cost-total">
+    <div class="t-val">~$34–47</div>
+    <div class="t-lbl">Total estimated Claude API cost for all remaining work (Phases 2–4)</div>
+  </div>
+
+  <div class="callout callout-warn" style="margin-top:16px">
+    <strong>When to use Opus instead of Sonnet:</strong> Use Opus for: (1) final synthesis narratives for manuscript (V1, V4, V6); (2) interpreting surprising/discordant results where biological reasoning matters; (3) writing the perturbation strategy discussion section. Use Sonnet for: all code generation, debugging, data wrangling, plot scripts, and routine analysis. Opus costs 5× more per token — reserve it strictly for synthesis outputs that will go directly into the paper.
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════════ -->
+<section id="timeline">
+  <div class="sec-head">
+    <div class="sec-num high">→</div>
+    <h2>Execution Timeline</h2>
+  </div>
+
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>Phase</th><th>Task</th><th>GPU compute</th><th>Analysis time</th><th>API cost</th><th>Dependency</th></tr></thead>
+      <tbody>
+        <tr style="background:rgba(52,211,153,.04)"><td colspan="6" style="color:var(--done);font-weight:700;font-size:12px;padding:8px 14px">✓ PHASE 1 — COMPLETE</td></tr>
+        <tr><td>Phase 1</td><td>7 GF scored + 4 CO complete + 4 GF combo pickles</td><td class="status-done">✓ Done (~8 h)</td><td class="status-done">✓ Done</td><td>~$8 spent</td><td>—</td></tr>
+        <tr style="background:rgba(248,113,113,.04)"><td colspan="6" style="color:var(--accent5);font-weight:700;font-size:12px;padding:8px 14px">Phase 2 — HIGH REMAINING (~1 day)</td></tr>
+        <tr><td>T1</td><td>T/NK RELA KO GF</td><td>~20 min</td><td>—</td><td>$0.12</td><td>None</td></tr>
+        <tr><td>T2–T3</td><td>CEBPA combos GF (×3 jobs)</td><td>~60 min</td><td>—</td><td>$0.20</td><td>None</td></tr>
+        <tr><td>T4</td><td>Centroid analysis (4 pickles)</td><td>—</td><td>~4–6 h</td><td>$1.80</td><td>Pickles on disk ✓</td></tr>
+        <tr style="background:rgba(245,158,11,.04)"><td colspan="6" style="color:var(--accent4);font-weight:700;font-size:12px;padding:8px 14px">Phase 3 — MED (~2–3 days)</td></tr>
+        <tr><td>T5–T6</td><td>Stellate + Cholangiocyte oracle builds</td><td>~3 h</td><td>—</td><td>$0.50</td><td>h5ad exports</td></tr>
+        <tr><td>T7–T11</td><td>MED single-gene GF+CO (7 genes × 2 tools)</td><td>~5 h</td><td>—</td><td>$2.00</td><td>Oracles built</td></tr>
+        <tr><td>T12–T13</td><td>NCL KO, SDC1/4 KO</td><td>~30 min</td><td>—</td><td>$0.30</td><td>T/NK + Stellate oracles</td></tr>
+        <tr><td>T14</td><td>MED combos (8 GF + 3 CO)</td><td>~3 h</td><td>~4–6 h (centroid)</td><td>$2.30</td><td>MED singles done</td></tr>
+        <tr style="background:rgba(244,114,182,.04)"><td colspan="6" style="color:var(--pink);font-weight:700;font-size:12px;padding:8px 14px">Phase 4 — VALIDATION (~11–16 days) — START V6 EARLY</td></tr>
+        <tr><td>V1</td><td>Cross-tool DEG consensus + enrichment</td><td>—</td><td>~4–6 h</td><td>$4.00</td><td>Phase 2 done</td></tr>
+        <tr><td>V2</td><td>Markov trajectory (5 cell types)</td><td>~15–20 h CPU</td><td>~5 h</td><td>$3.00</td><td>Oracle pickles</td></tr>
+        <tr><td>V3</td><td>UMAP overlay plots</td><td>—</td><td>~3–4 h</td><td>$1.00</td><td>All GF embs</td></tr>
+        <tr><td>V4</td><td>Synergy scoring (10 combos)</td><td>—</td><td>~1 day</td><td>$2.50</td><td>All centroid analyses</td></tr>
+        <tr><td>V5</td><td>TCGA-LIHC survival</td><td>—</td><td>~1–2 days</td><td>$5.00</td><td>V1 DEG list</td></tr>
+        <tr><td>V6 ⚡</td><td>Spatial back-projection (longest)</td><td>—</td><td>~2–3 days</td><td>$8.00</td><td>V1 DEG list + deconvolution</td></tr>
+        <tr><td>V7</td><td>PVTT validation</td><td>—</td><td>~1 day</td><td>$3.00</td><td>All sims done</td></tr>
+        <tr style="background:rgba(34,211,238,.06);font-weight:700"><td>TOTAL</td><td>Grand total (remaining)</td><td>~11–12 h GPU</td><td>~13–19 working days</td><td class="status-done">~$34–47</td><td>—</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+</div><!-- /page -->
+
+<footer>
+  <span>sc_perturbation_strategy_to_use.docx · Geneformer V2 + CellOracle 0.18.0 · 5 cell types · 15 genes · 10 combos · 6-step validation</span>
+  <span>Phase 1 complete 2026-05-15 · Synthesis: <code>HIGH_priority_synthesis.md</code></span>
+</footer>
+
+<script>
+function toggle(id) {
+  const task = document.getElementById(id);
+  const body = document.getElementById(id + '-body');
+  if (!body) return;
+  const isOpen = body.classList.contains('open');
+  body.classList.toggle('open');
+  task.classList.toggle('expanded');
+}
+
+// Highlight nav on scroll
+const sections = document.querySelectorAll('section[id]');
+const navLinks = document.querySelectorAll('nav a');
+window.addEventListener('scroll', () => {
+  let current = '';
+  sections.forEach(s => {
+    if (window.scrollY >= s.offsetTop - 80) current = s.id;
+  });
+  navLinks.forEach(a => {
+    a.classList.remove('active');
+    if (a.getAttribute('href') === '#' + current) a.classList.add('active');
+  });
+}, {passive: true});
+</script>
+</body>
+</html>

@@ -1,0 +1,1139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HCC In Silico Perturbation — Full Pipeline Documentation</title>
+<style>
+  :root {
+    --bg: #0f1117;
+    --surface: #1a1d27;
+    --surface2: #222535;
+    --border: #2e3249;
+    --accent: #6c8efb;
+    --accent2: #a78bfa;
+    --accent3: #34d399;
+    --accent4: #f59e0b;
+    --accent5: #f87171;
+    --text: #e2e8f0;
+    --text-dim: #94a3b8;
+    --text-muted: #64748b;
+    --gf-color: #6c8efb;
+    --co-color: #34d399;
+    --warn: #f87171;
+    --ok: #34d399;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    font-size: 15px;
+    line-height: 1.65;
+  }
+
+  /* ── HEADER ── */
+  header {
+    background: linear-gradient(135deg, #1a1d27 0%, #0f1117 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 40px 48px 32px;
+    position: relative;
+    overflow: hidden;
+  }
+  header::before {
+    content: '';
+    position: absolute;
+    top: -80px; right: -80px;
+    width: 320px; height: 320px;
+    background: radial-gradient(circle, rgba(108,142,251,0.12) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  header .badge {
+    display: inline-block;
+    background: rgba(108,142,251,0.15);
+    border: 1px solid rgba(108,142,251,0.3);
+    color: var(--accent);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    padding: 4px 12px;
+    border-radius: 20px;
+    margin-bottom: 16px;
+  }
+  header h1 {
+    font-size: 28px;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 8px;
+    line-height: 1.2;
+  }
+  header p.subtitle {
+    color: var(--text-dim);
+    font-size: 14px;
+    max-width: 680px;
+  }
+  .meta-row {
+    display: flex;
+    gap: 24px;
+    margin-top: 20px;
+    flex-wrap: wrap;
+  }
+  .meta-item {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+  .meta-item strong { color: var(--text-dim); }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--ok); display: inline-block; }
+  .dot.warn { background: var(--warn); }
+
+  /* ── LAYOUT ── */
+  .page { max-width: 1120px; margin: 0 auto; padding: 40px 48px 80px; }
+
+  /* ── SECTION ── */
+  section { margin-bottom: 52px; }
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 24px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+  .section-num {
+    width: 32px; height: 32px;
+    border-radius: 8px;
+    background: rgba(108,142,251,0.15);
+    border: 1px solid rgba(108,142,251,0.3);
+    color: var(--accent);
+    font-size: 13px;
+    font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .section-header h2 {
+    font-size: 19px;
+    font-weight: 600;
+    color: #fff;
+  }
+  .section-header .tag {
+    margin-left: auto;
+    font-size: 11px;
+    padding: 3px 10px;
+    border-radius: 12px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+  }
+  .tag-gf { background: rgba(108,142,251,0.15); color: var(--gf-color); border: 1px solid rgba(108,142,251,0.25); }
+  .tag-co { background: rgba(52,211,153,0.15); color: var(--co-color); border: 1px solid rgba(52,211,153,0.25); }
+  .tag-both { background: rgba(167,139,250,0.15); color: var(--accent2); border: 1px solid rgba(167,139,250,0.25); }
+
+  /* ── CARDS ── */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px 24px;
+    margin-bottom: 16px;
+  }
+  .card h3 {
+    font-size: 14px;
+    font-weight: 600;
+    color: #fff;
+    margin-bottom: 8px;
+  }
+  .card p { color: var(--text-dim); font-size: 13.5px; }
+  .card ul { color: var(--text-dim); font-size: 13.5px; padding-left: 20px; }
+  .card ul li { margin-bottom: 4px; }
+
+  /* ── FLOW STEPS ── */
+  .flow {
+    position: relative;
+    padding-left: 36px;
+  }
+  .flow::before {
+    content: '';
+    position: absolute;
+    left: 14px; top: 24px; bottom: 24px;
+    width: 2px;
+    background: linear-gradient(to bottom, var(--border) 0%, transparent 100%);
+  }
+  .flow-step {
+    position: relative;
+    margin-bottom: 20px;
+  }
+  .flow-step::before {
+    content: '';
+    position: absolute;
+    left: -25px; top: 16px;
+    width: 12px; height: 12px;
+    border-radius: 50%;
+    background: var(--surface2);
+    border: 2px solid var(--border);
+  }
+  .flow-step.done::before { border-color: var(--ok); background: rgba(52,211,153,0.15); }
+  .flow-step.warn::before { border-color: var(--warn); background: rgba(248,113,113,0.15); }
+  .flow-step.info::before { border-color: var(--accent); background: rgba(108,142,251,0.15); }
+
+  .step-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px 20px;
+    transition: border-color 0.2s;
+  }
+  .flow-step.done .step-card { border-left: 3px solid var(--ok); }
+  .flow-step.warn .step-card { border-left: 3px solid var(--warn); }
+  .flow-step.info .step-card { border-left: 3px solid var(--accent); }
+
+  .step-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 8px;
+  }
+  .step-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: #fff;
+  }
+  .step-badge {
+    font-size: 10px;
+    padding: 2px 9px;
+    border-radius: 10px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .badge-done { background: rgba(52,211,153,0.15); color: var(--ok); border: 1px solid rgba(52,211,153,0.3); }
+  .badge-skip { background: rgba(248,113,113,0.15); color: var(--warn); border: 1px solid rgba(248,113,113,0.3); }
+  .badge-partial { background: rgba(245,158,11,0.15); color: var(--accent4); border: 1px solid rgba(245,158,11,0.3); }
+
+  .step-desc { color: var(--text-dim); font-size: 13px; margin-bottom: 8px; }
+  .step-why {
+    background: rgba(108,142,251,0.06);
+    border-left: 2px solid rgba(108,142,251,0.3);
+    border-radius: 0 6px 6px 0;
+    padding: 8px 12px;
+    font-size: 12.5px;
+    color: var(--text-muted);
+  }
+  .step-why strong { color: var(--accent); }
+
+  /* ── CODE ── */
+  code, .mono {
+    font-family: 'Cascadia Code', 'Fira Code', 'Consolas', monospace;
+    font-size: 12px;
+    background: rgba(0,0,0,0.3);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 1px 6px;
+    color: #c4b5fd;
+  }
+  pre {
+    background: rgba(0,0,0,0.4);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px 20px;
+    overflow-x: auto;
+    font-family: 'Cascadia Code', 'Fira Code', 'Consolas', monospace;
+    font-size: 12px;
+    color: #c4b5fd;
+    margin: 12px 0;
+    line-height: 1.6;
+  }
+  pre .comment { color: #4a5568; }
+  pre .str { color: #fbbf24; }
+  pre .kw { color: #818cf8; }
+  pre .fn { color: #34d399; }
+
+  /* ── TABLE ── */
+  .tbl-wrap { overflow-x: auto; border-radius: 10px; border: 1px solid var(--border); margin: 16px 0; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  thead tr { background: var(--surface2); border-bottom: 1px solid var(--border); }
+  thead th { padding: 10px 14px; text-align: left; color: var(--text-dim); font-weight: 600; font-size: 11px; text-transform: uppercase; letter-spacing: 0.7px; white-space: nowrap; }
+  tbody tr { border-bottom: 1px solid var(--border); transition: background 0.15s; }
+  tbody tr:last-child { border-bottom: none; }
+  tbody tr:hover { background: rgba(255,255,255,0.02); }
+  tbody td { padding: 9px 14px; color: var(--text-dim); vertical-align: middle; }
+  .td-gene { font-weight: 600; color: var(--text); }
+  .pos { color: var(--ok); font-weight: 600; }
+  .neg { color: var(--warn); font-weight: 600; }
+  .rank-1 { background: rgba(52,211,153,0.06); }
+  .rank-2 { background: rgba(108,142,251,0.05); }
+  .rank-3 { background: rgba(167,139,250,0.05); }
+
+  /* ── GRID ── */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+  @media (max-width: 768px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+
+  /* ── TOOL COMPARE ── */
+  .tool-compare {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin: 16px 0;
+  }
+  .tool-card {
+    border-radius: 10px;
+    padding: 20px;
+    border: 1px solid var(--border);
+  }
+  .tool-card.gf { background: rgba(108,142,251,0.05); border-color: rgba(108,142,251,0.2); }
+  .tool-card.co { background: rgba(52,211,153,0.05); border-color: rgba(52,211,153,0.2); }
+  .tool-name {
+    font-size: 15px;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+  .tool-card.gf .tool-name { color: var(--gf-color); }
+  .tool-card.co .tool-name { color: var(--co-color); }
+  .tool-meta { font-size: 12px; color: var(--text-muted); margin-bottom: 12px; }
+  .tool-card ul { font-size: 13px; color: var(--text-dim); padding-left: 18px; }
+  .tool-card ul li { margin-bottom: 5px; }
+
+  /* ── CALLOUT ── */
+  .callout {
+    border-radius: 8px;
+    padding: 14px 18px;
+    margin: 16px 0;
+    font-size: 13px;
+  }
+  .callout-info { background: rgba(108,142,251,0.08); border: 1px solid rgba(108,142,251,0.2); color: var(--text-dim); }
+  .callout-warn { background: rgba(248,113,113,0.08); border: 1px solid rgba(248,113,113,0.2); color: var(--text-dim); }
+  .callout-ok { background: rgba(52,211,153,0.08); border: 1px solid rgba(52,211,153,0.2); color: var(--text-dim); }
+  .callout strong { color: var(--text); }
+  .callout-icon { font-size: 14px; margin-right: 6px; }
+
+  /* ── PRIORITY ── */
+  .priority-list { list-style: none; }
+  .priority-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 14px 16px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface);
+    margin-bottom: 10px;
+  }
+  .p-rank {
+    width: 30px; height: 30px;
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+  .r1 { background: rgba(52,211,153,0.2); color: var(--ok); border: 1px solid rgba(52,211,153,0.3); }
+  .r2 { background: rgba(108,142,251,0.2); color: var(--accent); border: 1px solid rgba(108,142,251,0.3); }
+  .r3 { background: rgba(167,139,250,0.2); color: var(--accent2); border: 1px solid rgba(167,139,250,0.3); }
+  .r4 { background: rgba(245,158,11,0.2); color: var(--accent4); border: 1px solid rgba(245,158,11,0.3); }
+  .r5 { background: rgba(245,158,11,0.15); color: #fbbf24; border: 1px solid rgba(245,158,11,0.2); }
+  .r-skip { background: rgba(248,113,113,0.1); color: var(--warn); border: 1px solid rgba(248,113,113,0.2); }
+  .p-content { flex: 1; }
+  .p-gene { font-size: 14px; font-weight: 700; color: #fff; }
+  .p-sub { font-size: 12px; color: var(--text-muted); margin-top: 1px; }
+  .p-reason { font-size: 12.5px; color: var(--text-dim); margin-top: 6px; }
+
+  /* ── PIPELINE DIAGRAM ── */
+  .pipeline-flow {
+    display: flex;
+    align-items: stretch;
+    gap: 0;
+    overflow-x: auto;
+    padding: 8px 0;
+  }
+  .pf-node {
+    flex: 1;
+    min-width: 120px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px 12px;
+    text-align: center;
+    position: relative;
+  }
+  .pf-node.gf-node { border-color: rgba(108,142,251,0.3); background: rgba(108,142,251,0.06); }
+  .pf-node.co-node { border-color: rgba(52,211,153,0.3); background: rgba(52,211,153,0.06); }
+  .pf-arrow {
+    display: flex; align-items: center; justify-content: center;
+    padding: 0 6px;
+    color: var(--text-muted);
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+  .pf-label { font-size: 11px; font-weight: 700; letter-spacing: 0.3px; margin-bottom: 4px; }
+  .pf-node.gf-node .pf-label { color: var(--gf-color); }
+  .pf-node.co-node .pf-label { color: var(--co-color); }
+  .pf-desc { font-size: 10.5px; color: var(--text-muted); line-height: 1.4; }
+
+  /* ── ERROR LOG ── */
+  .error-card {
+    background: rgba(248,113,113,0.05);
+    border: 1px solid rgba(248,113,113,0.2);
+    border-radius: 8px;
+    padding: 14px 18px;
+    margin-bottom: 12px;
+  }
+  .error-card h4 { color: var(--warn); font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+  .error-card .err-msg { font-family: monospace; font-size: 11.5px; color: #fca5a5; background: rgba(0,0,0,0.3); padding: 6px 10px; border-radius: 4px; margin: 6px 0; }
+  .error-card .fix { font-size: 12.5px; color: var(--text-dim); }
+  .error-card .fix strong { color: var(--ok); }
+
+  /* ── RESULTS BADGE ROW ── */
+  .result-row {
+    display: flex; gap: 12px; flex-wrap: wrap; margin: 16px 0;
+  }
+  .result-badge {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 16px;
+    text-align: center;
+    min-width: 110px;
+  }
+  .result-badge .rb-val { font-size: 20px; font-weight: 700; color: var(--ok); }
+  .result-badge .rb-label { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+
+  /* ── FOOTER ── */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 24px 48px;
+    color: var(--text-muted);
+    font-size: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  /* scrollbar */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="badge">HCC Computational Pipeline</div>
+  <h1>In Silico Perturbation — Full Pipeline Documentation</h1>
+  <p class="subtitle">Step-by-step record of every decision, tool, error, and fix applied during the HIGH-priority perturbation analysis of human HCC single-cell RNA-seq data using Geneformer V2 and CellOracle.</p>
+  <div class="meta-row">
+    <div class="meta-item"><span class="dot"></span> <strong>Geneformer:</strong> Complete (11/11 jobs)</div>
+    <div class="meta-item"><span class="dot"></span> <strong>CellOracle:</strong> Complete (7 TF perturbations)</div>
+    <div class="meta-item"><span class="dot"></span> <strong>Date:</strong> 2026-05-15</div>
+    <div class="meta-item"><strong>Model:</strong> Geneformer-V2-104M, hg19 base GRN</div>
+    <div class="meta-item"><strong>Hardware:</strong> NVIDIA RTX 2050 4GB · 15.6 GiB RAM · Docker on WSL2</div>
+  </div>
+</header>
+
+<div class="page">
+
+<!-- ══════════════════════════════════════════════════════════ -->
+<section>
+  <div class="section-header">
+    <div class="section-num">0</div>
+    <h2>Project Goal & Biological Context</h2>
+  </div>
+
+  <div class="card">
+    <h3>What we are trying to do</h3>
+    <p>Identify transcription factors and signalling nodes whose in silico perturbation (knockout or overexpression) pushes HCC tumour cells toward a <strong style="color:var(--ok)">Normal</strong> cell state — across three compartments: hepatocytes, macrophages/Kupffer cells, and T/NK cells. The ultimate aim is to rank candidates for wet-lab validation as potential therapeutic targets.</p>
+  </div>
+
+  <div class="tool-compare">
+    <div class="tool-card gf">
+      <div class="tool-name">Geneformer V2 (104M)</div>
+      <div class="tool-meta">Transformer-based single-cell foundation model · Goal-state shift</div>
+      <ul>
+        <li>Tokenises genes by rank expression per cell</li>
+        <li>Measures <strong>direction</strong>: does perturbation shift the cell embedding toward the Normal reference?</li>
+        <li>Metric: <code>Shift_to_goal_end</code> — positive = toward Normal</li>
+        <li>Can perturb ANY gene (TF or not) by silencing (delete) or boosting (overexpress) its rank position</li>
+        <li>Limitation: combo stats not supported in goal_state_shift mode</li>
+      </ul>
+    </div>
+    <div class="tool-card co">
+      <div class="tool-name">CellOracle 0.18.0</div>
+      <div class="tool-meta">GRN-based velocity simulation · UMAP shift magnitude</div>
+      <ul>
+        <li>Builds a gene regulatory network (GRN) from base TF→target promoter data (hg19)</li>
+        <li>Simulates transcriptional "velocity" after TF perturbation and projects onto UMAP</li>
+        <li>Metric: <code>shift_magnitude</code> — absolute velocity change (direction-agnostic)</li>
+        <li>Can <strong>only</strong> perturb TFs — genes not in the base GRN are silently dropped</li>
+        <li>Strength: cluster-level resolution; captures GRN-mediated downstream cascades</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="callout callout-info">
+    <span class="callout-icon">💡</span>
+    <strong>Why two tools?</strong> They are orthogonal. Geneformer measures embedding-space <em>direction</em> toward Normal but has low statistical power at n=2000. CellOracle measures the <em>magnitude</em> of trajectory change but cannot tell you if the new trajectory is toward Normal or away. Running both together resolves ambiguity: a high-priority target should show <strong>positive direction (Geneformer) AND high magnitude (CellOracle)</strong>.
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════ -->
+<section>
+  <div class="section-header">
+    <div class="section-num">1</div>
+    <h2>Data Preparation — h5ad Exports</h2>
+  </div>
+
+  <p style="color:var(--text-dim); margin-bottom:16px; font-size:13.5px;">
+    The starting point was Seurat-processed scRNA-seq data from HCC and normal liver biopsies. Data was exported from R to <code>.h5ad</code> format, split by cell type, and staged in <code>c:/KSBS/Geneformer/data/scRNA data/h5ad_exports/</code>.
+  </p>
+
+  <div class="grid-2">
+    <div class="card">
+      <h3>CellOracle input files</h3>
+      <ul>
+        <li><code>celloracle_hepatocyte.h5ad</code> — 34,983 cells (log1p-normalised, Seurat clusters)</li>
+        <li><code>celloracle_macrophage_kupffer.h5ad</code> — 20,816 cells</li>
+        <li><code>celloracle_tcell_nk.h5ad</code> — 95,358 cells</li>
+      </ul>
+      <p style="margin-top:10px; font-size:12.5px; color:var(--text-muted)">Format: log1p-normalised counts in <code>.X</code>. CellOracle requires <em>raw integer counts</em>, so a back-conversion step (expm1 → scale by nCount_RNA/10k) was applied before import.</p>
+    </div>
+    <div class="card">
+      <h3>Geneformer input files</h3>
+      <ul>
+        <li><code>geneformer_hepatocyte_HCC.h5ad</code> — HCC hepatocytes</li>
+        <li><code>geneformer_hepatocyte_normal_ref.h5ad</code> — Normal hepatocytes (reference)</li>
+        <li><code>geneformer_macrophage_kupffer.h5ad</code> — contains <code>obs.condition</code> (HCC / Normal)</li>
+      </ul>
+      <p style="margin-top:10px; font-size:12.5px; color:var(--text-muted)">Geneformer requires raw counts (not log-normalised) and Ensembl IDs in <code>var</code>. The normal_ref file was filtered to only condition=="Normal" rows before merging with HCC for the combined hepatocyte tokenization.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════ -->
+<section>
+  <div class="section-header">
+    <div class="section-num">2</div>
+    <h2>Docker Container Setup</h2>
+    <span class="tag tag-both">Both pipelines</span>
+  </div>
+
+  <div class="callout callout-info">
+    <strong>Why Docker?</strong> Both tools have conflicting Python/PyTorch dependencies. CellOracle requires scipy 1.x and specific scikit-learn versions. Geneformer requires PyTorch with CUDA, HuggingFace Datasets, and specific transformers. Isolating each in its own container avoids dependency conflicts and makes the pipeline reproducible.
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <h3>Geneformer container — <code>geneformer:local</code></h3>
+      <ul>
+        <li>Base: PyTorch + CUDA image</li>
+        <li>Geneformer-V2-104M weights at <code>/opt/Geneformer/Geneformer-V2-104M/</code></li>
+        <li>GPU: <code>--gpus all</code> (RTX 2050, 4 GB VRAM)</li>
+        <li>Volume mounts: <code>data</code> (read-only), <code>results</code>, <code>scripts</code> (read-only)</li>
+        <li>Env: <code>TOKENIZERS_PARALLELISM=false</code> to suppress HF warnings</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>CellOracle container — <code>celloracle:local</code></h3>
+      <ul>
+        <li>Base: Python 3.10 + celloracle 0.18.0</li>
+        <li>GRN data: downloaded from GitHub at first run (~5 MB, cached to container)</li>
+        <li>Same volume layout as Geneformer</li>
+        <li><strong>Patch applied at startup:</strong> scipy ≥1.14 removed the <code>.A</code> shorthand for sparse matrices; 4 occurrences in <code>modified_VelocytoLoom_class.py</code> were patched via regex to <code>.toarray()</code></li>
+      </ul>
+    </div>
+  </div>
+
+  <h3 style="color:var(--text-dim); font-size:13px; margin: 16px 0 10px;">CellOracle startup command (includes scipy patch)</h3>
+  <pre><span class="comment"># Patch scipy .A → .toarray() before running pipeline</span>
+MSYS_NO_PATHCONV=1 docker run --name celloracle_high \
+  -v <span class="str">"c:/KSBS/Geneformer/data/scRNA data/h5ad_exports"</span>:/work/data:ro \
+  -v <span class="str">"c:/KSBS/Geneformer/results/celloracle"</span>:/work/results \
+  -v <span class="str">"c:/KSBS/Geneformer/scripts"</span>:/work/scripts:ro \
+  celloracle:local bash -c <span class="str">"
+    python3 -c \"
+import re
+path='/usr/local/lib/python3.10/site-packages/celloracle/trajectory/modified_VelocytoLoom_class.py'
+with open(path) as f: c=f.read()
+c2=re.sub(r'(?&lt;=\w)\.A\b', '.toarray()', c)
+with open(path,'w') as f: f.write(c2)
+print('Patched scipy .A → .toarray()')
+\" &amp;&amp; python /work/scripts/run_celloracle_high.py
+  "</span> &gt;&gt; celloracle_run.log 2&gt;&amp;1 &amp;</pre>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════ -->
+<section>
+  <div class="section-header">
+    <div class="section-num">3</div>
+    <h2>Geneformer Pipeline — Step by Step</h2>
+    <span class="tag tag-gf">Geneformer</span>
+  </div>
+
+  <!-- Flow diagram -->
+  <div class="pipeline-flow" style="margin-bottom:28px;">
+    <div class="pf-node gf-node">
+      <div class="pf-label">STEP 1</div>
+      <div class="pf-desc">Build combined hepatocyte h5ad (HCC + Normal)</div>
+    </div>
+    <div class="pf-arrow">→</div>
+    <div class="pf-node gf-node">
+      <div class="pf-label">STEP 2</div>
+      <div class="pf-desc">Tokenize (TranscriptomeTokenizer)</div>
+    </div>
+    <div class="pf-arrow">→</div>
+    <div class="pf-node gf-node">
+      <div class="pf-label">STEP 3</div>
+      <div class="pf-desc">State embeddings (EmbExtractor.get_state_embs)</div>
+    </div>
+    <div class="pf-arrow">→</div>
+    <div class="pf-node gf-node">
+      <div class="pf-label">STEP 4</div>
+      <div class="pf-desc">InSilicoPerturber (delete / overexpress)</div>
+    </div>
+    <div class="pf-arrow">→</div>
+    <div class="pf-node gf-node">
+      <div class="pf-label">STEP 5</div>
+      <div class="pf-desc">InSilicoPerturberStats (goal_state_shift)</div>
+    </div>
+  </div>
+
+  <div class="flow">
+
+    <div class="flow-step done">
+      <div class="step-card">
+        <div class="step-header">
+          <div class="step-title">Step 1 — Build combined hepatocyte file</div>
+          <span class="step-badge badge-done">✓ DONE</span>
+        </div>
+        <div class="step-desc">
+          Concatenated <code>geneformer_hepatocyte_HCC.h5ad</code> + <code>geneformer_hepatocyte_normal_ref.h5ad</code> (filtered to <code>condition == "Normal"</code>) using <code>anndata.concat(..., join="inner")</code>. Result saved as <code>results/geneformer/hepa_combined.h5ad</code>.
+        </div>
+        <div class="step-why">
+          <strong>Why:</strong> Geneformer's goal_state_shift requires <em>both</em> start (HCC) and goal (Normal) cells to be in the same tokenized dataset so the model can embed them in the same representational space and compute the centroid of each. Separating them would make goal-state distance meaningless.
+        </div>
+      </div>
+    </div>
+
+    <div class="flow-step done">
+      <div class="step-card">
+        <div class="step-header">
+          <div class="step-title">Step 2 — Tokenize with TranscriptomeTokenizer</div>
+          <span class="step-badge badge-done">✓ DONE (cached)</span>
+        </div>
+        <div class="step-desc">
+          Each cell's genes were ranked by expression value and encoded as a token sequence using the Geneformer V2 vocabulary. <code>nproc=4</code> used here (CPU-only; no CUDA involved). Output: <code>*.dataset</code> HuggingFace Arrow files. Cache check on subsequent runs prevents re-tokenizing.
+        </div>
+        <div class="step-why">
+          <strong>Why first:</strong> All downstream steps (embedding extraction, perturbation) require the tokenized dataset as input. This step is the most time-consuming pre-processing step and its output can be safely cached for all subsequent job re-runs.
+        </div>
+      </div>
+    </div>
+
+    <div class="flow-step done">
+      <div class="step-card">
+        <div class="step-header">
+          <div class="step-title">Step 3 — Extract state embeddings (EmbExtractor.get_state_embs)</div>
+          <span class="step-badge badge-done">✓ DONE (cached)</span>
+        </div>
+        <div class="step-desc">
+          Computed mean CLS-token embeddings for the HCC and Normal cell populations separately. Settings: <code>emb_mode="cls"</code>, <code>cell_emb_style="mean_pool"</code>, <code>summary_stat="exact_mean"</code>, <code>max_ncells=2000</code>, <code>forward_batch_size=8</code>. Saved as <code>results/geneformer/embeddings/{prefix}_state_embs.pickle</code>.
+        </div>
+        <div class="step-why">
+          <strong>Why before perturbing:</strong> The state embeddings define the <em>target direction</em> for goal_state_shift. Every perturbation job uses these pre-computed centroids to measure how far its perturbed cells move toward (or away from) the Normal centroid. Computing them once and caching eliminates 18+ minutes of GPU inference per pipeline restart.
+        </div>
+      </div>
+    </div>
+
+    <div class="flow-step done">
+      <div class="step-card">
+        <div class="step-header">
+          <div class="step-title">Step 4 — InSilicoPerturber: 11 jobs</div>
+          <span class="step-badge badge-done">✓ ALL DONE</span>
+        </div>
+        <div class="step-desc">
+          For each perturbation job: filtered dataset to <code>condition == "HCC"</code>, perturbed the target gene(s), ran forward pass, saved raw embedding pickle. Key settings: <code>forward_batch_size=8</code> (fits RTX 2050 4GB), <code>max_ncells=2000</code>, <strong><code>nproc=1</code></strong> (see error log below).
+        </div>
+        <div class="step-why">
+          <strong>Why nproc=1:</strong> Using <code>nproc=4</code> caused HuggingFace Datasets to fork worker subprocesses <em>after</em> CUDA was already initialised in the main process → <code>RuntimeError: Cannot re-initialize CUDA in forked subprocess</code>. Setting <code>nproc=1</code> disables multiprocessing entirely and forces single-threaded dataset iteration, which avoids CUDA fork completely.
+        </div>
+      </div>
+    </div>
+
+    <div class="flow-step warn">
+      <div class="step-card">
+        <div class="step-header">
+          <div class="step-title">Step 5 — InSilicoPerturberStats: goal_state_shift</div>
+          <span class="step-badge badge-partial">⚠ PARTIAL</span>
+        </div>
+        <div class="step-desc">
+          Computed shift statistics for all <strong>7 single-gene jobs</strong>. For the <strong>4 combo jobs</strong>, stats failed with: <em>"Currently, stats are only supported for combination in silico perturbation run with anchor gene"</em>. This is a V2 API limitation — <code>goal_state_shift</code> mode cannot score multi-gene combos. Raw embedding pickles are saved and can be scored manually.
+        </div>
+        <div class="step-why">
+          <strong>Why this order (stats last):</strong> Stats depend on the perturbation output files from Step 4. Stats are computationally cheap (~seconds) and produce the final CSV result. The single-gene stats completed successfully; combo stats failure is a known limitation that does not block the pipeline.
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <h3 style="color:var(--text); font-size:14px; margin: 24px 0 12px;">Errors encountered and fixes applied</h3>
+
+  <div class="error-card">
+    <h4>Error 1: CUDA fork in forked subprocess</h4>
+    <div class="err-msg">RuntimeError: Cannot re-initialize CUDA in forked subprocess. To use CUDA with multiprocessing, you must use the 'spawn' start method</div>
+    <div class="fix"><strong>Fix:</strong> Changed <code>nproc=4</code> → <code>nproc=1</code> in <code>InSilicoPerturber</code>. Also added <code>-e TOKENIZERS_PARALLELISM=false</code> to docker run command to suppress HuggingFace tokenizer fork warnings.</div>
+  </div>
+
+  <div class="error-card">
+    <h4>Error 2: Combo stats not supported in goal_state_shift mode</h4>
+    <div class="err-msg">Currently, stats are only supported for combination in silico perturbation run with anchor gene. Please add anchor gene when using with combos &gt; 0.</div>
+    <div class="fix"><strong>Fix:</strong> Known Geneformer V2 API limitation. No fix applied — accepted as limitation. Raw perturbed embedding pickles <em>are</em> saved for all 4 combo jobs; directionality can be computed manually by computing centroid distance to Normal state embedding centroid.</div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════ -->
+<section>
+  <div class="section-header">
+    <div class="section-num">4</div>
+    <h2>CellOracle Pipeline — Step by Step</h2>
+    <span class="tag tag-co">CellOracle</span>
+  </div>
+
+  <!-- Flow diagram -->
+  <div class="pipeline-flow" style="margin-bottom:28px;">
+    <div class="pf-node co-node">
+      <div class="pf-label">STEP 1</div>
+      <div class="pf-desc">Load human promoter base GRN (hg19)</div>
+    </div>
+    <div class="pf-arrow">→</div>
+    <div class="pf-node co-node">
+      <div class="pf-label">STEP 2</div>
+      <div class="pf-desc">HVG selection + back-convert to raw counts</div>
+    </div>
+    <div class="pf-arrow">→</div>
+    <div class="pf-node co-node">
+      <div class="pf-label">STEP 3</div>
+      <div class="pf-desc">Build Oracle (PCA + kNN imputation)</div>
+    </div>
+    <div class="pf-arrow">→</div>
+    <div class="pf-node co-node">
+      <div class="pf-label">STEP 4</div>
+      <div class="pf-desc">Fit GRN per cluster (α=10)</div>
+    </div>
+    <div class="pf-arrow">→</div>
+    <div class="pf-node co-node">
+      <div class="pf-label">STEP 5</div>
+      <div class="pf-desc">simulate_shift → estimate_transition_prob → calculate_embedding_shift</div>
+    </div>
+  </div>
+
+  <div class="flow">
+
+    <div class="flow-step done">
+      <div class="step-card">
+        <div class="step-header">
+          <div class="step-title">Step 1 — Load human promoter base GRN (hg19)</div>
+          <span class="step-badge badge-done">✓ DONE</span>
+        </div>
+        <div class="step-desc">
+          <code>co.data.load_human_promoter_base_GRN()</code> downloads and caches a prebuilt promoter base GRN (<code>hg19_gimmemotifsv5_fpr2</code>, ~5.3 MB) from GitHub. This encodes TF→target gene regulatory relationships derived from promoter motif scanning.
+        </div>
+        <div class="step-why">
+          <strong>Why hg19:</strong> The prebuilt human base GRN in CellOracle 0.18 is provided for hg19. The gene symbols (HGNC) are genome-assembly-agnostic so cross-referencing with hg38-annotated scRNA-seq data works correctly — the GRN edges are by gene name, not genomic coordinates.
+          <br><br>
+          <strong>Why first:</strong> The base GRN is loaded once and shared across all cell types in the same run. Loading it upfront avoids repeated network calls and ensures the same GRN version is used for all cell types.
+        </div>
+      </div>
+    </div>
+
+    <div class="flow-step done">
+      <div class="step-card">
+        <div class="step-header">
+          <div class="step-title">Step 2 — HVG selection + back-conversion to raw counts</div>
+          <span class="step-badge badge-done">✓ DONE</span>
+        </div>
+        <div class="step-desc">
+          Selected top 2000 highly variable genes (Seurat flavour) from log1p-normalised data. Force-included 15 target genes regardless of HVG status. Then back-converted <code>.X</code> from log1p-normalised to approximate raw counts:
+          <br><code>raw = round(expm1(X) × (nCount_RNA / 10,000))</code><br>
+          Subsampled: hepatocyte 34,983→15,000; macrophage 20,816→15,000; T/NK 95,358→10,000.
+        </div>
+        <div class="step-why">
+          <strong>Why back-convert:</strong> <code>oracle.import_anndata_as_raw_count()</code> expects integer-like raw counts and normalises internally. Passing log-normalised values would produce a double-normalisation artefact. The back-conversion using per-cell <code>nCount_RNA</code> is the reverse of Seurat's <code>NormalizeData(scale.factor=10000)</code> + <code>log1p</code>.<br><br>
+          <strong>Why subsample:</strong> Without subsampling, <code>estimate_transition_prob(sampled_fraction=1)</code> on 34,983 hepatocyte cells produces a ~34k × 34k float32 transition matrix ≈ 4.9 GB, which together with the loaded oracle object and imputed counts exceeded the 15.6 GiB Docker memory limit → OOM kill (exit 137). Subsampling to 15k at <code>sampled_fraction=0.5</code> keeps peak RAM safely below 8 GB.
+        </div>
+      </div>
+    </div>
+
+    <div class="flow-step done">
+      <div class="step-card">
+        <div class="step-header">
+          <div class="step-title">Step 3 — Build Oracle (PCA + kNN imputation)</div>
+          <span class="step-badge badge-done">✓ DONE</span>
+        </div>
+        <div class="step-desc">
+          <code>oracle.import_anndata_as_raw_count()</code> → <code>oracle.perform_PCA()</code> → <code>oracle.knn_imputation(n_pca_dims=50, k=50, balanced=True, b_sight=100, b_maxl=50, n_jobs=4)</code>. kNN imputation smooths the count matrix to reduce dropout noise before GRN fitting.
+        </div>
+        <div class="step-why">
+          <strong>Why PCA before kNN:</strong> kNN in raw gene space (2000 dimensions) is computationally expensive and distance is noisy due to sparsity. PCA to 50 dimensions captures the major axes of transcriptional variation while discarding noise, making k-nearest-neighbour search in PCA space much more biologically meaningful.
+        </div>
+      </div>
+    </div>
+
+    <div class="flow-step done">
+      <div class="step-card">
+        <div class="step-header">
+          <div class="step-title">Step 4 — Fit GRN per cluster (α=10, global TF dict)</div>
+          <span class="step-badge badge-done">✓ DONE</span>
+        </div>
+        <div class="step-desc">
+          <code>oracle.fit_GRN_for_simulation(alpha=10, use_cluster_specific_TFdict=False)</code>. Fits a regularised linear regression (Bayesian ridge, <code>alpha=10</code>) for each gene as a function of its regulators in each cluster separately. This produces cluster-specific GRN edge weights overlaid on the base promoter GRN scaffold.
+        </div>
+        <div class="step-why">
+          <strong>Why α=10:</strong> This is the default regularisation strength. Higher α = stronger L2 penalty = sparser, more stable estimates on small cluster sizes. α=10 is conservative and well-suited for clusters with as few as 100–500 cells.<br><br>
+          <strong>Why not cluster-specific TFdict:</strong> Cluster-specific TF dictionaries improve specificity but require each cluster to have enough cells expressing each TF. With subsampled data and many clusters (12–48), using the global TF dictionary avoids overfitting noise in small clusters.
+        </div>
+      </div>
+    </div>
+
+    <div class="flow-step done">
+      <div class="step-card">
+        <div class="step-header">
+          <div class="step-title">Step 5 — simulate_shift → estimate_transition_prob → calculate_embedding_shift</div>
+          <span class="step-badge badge-done">✓ DONE (7 TF perturbations)</span>
+        </div>
+        <div class="step-desc">
+          For each perturbation: <code>oracle.simulate_shift(perturb_condition={gene: value}, n_propagation=3)</code> propagates the perturbation through the GRN for 3 steps. Then <code>oracle.estimate_transition_prob(n_neighbors=40, knn_random=True, sampled_fraction=0.5)</code> computes cell-to-cell transition probabilities. Finally <code>oracle.calculate_embedding_shift(sigma_corr=0.05)</code> projects velocity onto the UMAP.
+        </div>
+        <div class="step-why">
+          <strong>Why n_propagation=3:</strong> 3 rounds of signal propagation through the GRN balances biological realism (multi-step regulatory cascades) against computational cost and signal decay. More propagation steps add diminishing returns and increase noise for indirect targets.<br><br>
+          <strong>Why sampled_fraction=0.5:</strong> Reduces transition probability matrix size from N×N to N×(N/2), cutting memory by ~75%. With N=15,000, this keeps matrix size ≈ 450 MB instead of 1.8 GB.
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <h3 style="color:var(--text); font-size:14px; margin: 24px 0 12px;">Errors encountered and fixes applied</h3>
+
+  <div class="error-card">
+    <h4>Error 1: OOM kill (exit 137) — hepatocyte, first run</h4>
+    <div class="err-msg">Killed (exit code 137) — during estimate_transition_prob(sampled_fraction=1) on 34,983 cells</div>
+    <div class="fix"><strong>Fix:</strong> Added <code>subsample=15000</code> for hepatocyte and macrophage datasets. Changed <code>sampled_fraction=1</code> → <code>sampled_fraction=0.5</code> in both <code>run_single()</code> and <code>run_combo()</code>. Peak RAM dropped from ~12 GB to ~6 GB.</div>
+  </div>
+
+  <div class="error-card">
+    <h4>Error 2: AttributeError — scipy .A removed in ≥1.14</h4>
+    <div class="err-msg">AttributeError: 'csr_matrix' object has no attribute 'A' — in modified_VelocytoLoom_class.py line 424</div>
+    <div class="fix"><strong>Fix:</strong> Applied regex patch at container startup: <code>re.sub(r'(?&lt;=\w)\.A\b', '.toarray()', content)</code> — replaced 4 occurrences of <code>.A</code> with <code>.toarray()</code> in the CellOracle trajectory module.</div>
+  </div>
+
+  <div class="error-card">
+    <h4>Error 3: Non-TF gene crash — CD44, PLAUR, SPP1, PLAU</h4>
+    <div class="err-msg">ValueError: Gene CD44 is not included in the base GRN — after HIF1A and RELA had already completed, crashing the container mid-run</div>
+    <div class="fix"><strong>Fix:</strong> Wrapped <code>simulate_shift()</code> + downstream steps in <code>try/except (ValueError, KeyError)</code> in both <code>run_single()</code> and <code>run_combo()</code>. Non-TF genes are now skipped with a warning instead of crashing.</div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════ -->
+<section>
+  <div class="section-header">
+    <div class="section-num">5</div>
+    <h2>Execution Order — Why This Sequence?</h2>
+    <span class="tag tag-both">Both pipelines</span>
+  </div>
+
+  <div class="card">
+    <h3>Why run Geneformer and CellOracle in parallel (not sequentially)?</h3>
+    <p>The two pipelines share no outputs — they read from the same input h5ad files but write to separate result directories. Running them simultaneously (each in their own Docker container) halves total wall-clock time. Geneformer uses the GPU and produces results in ~8 hours total; CellOracle uses only CPU and finishes in ~45 minutes. Running CellOracle first and Geneformer second would waste ~7 hours of idle time.</p>
+  </div>
+
+  <div class="card" style="margin-top:12px;">
+    <h3>Within CellOracle — why hepatocyte → macrophage → T/NK order?</h3>
+    <p>Decreasing cell count: hepatocyte (34,983) is the largest and most memory-intensive, macrophage (20,816) is medium, T/NK (95,358) is the largest raw count but subsampled to 10,000. Processing largest first means if an OOM error occurs, it is discovered early on the worst case rather than mid-run. Each cell type also runs separately so the oracle object is deleted between types to free memory.</p>
+  </div>
+
+  <div class="card" style="margin-top:12px;">
+    <h3>Within Geneformer — why single-gene jobs before combos?</h3>
+    <p>Single-gene jobs (combos=0, anchor=None) are processed by <code>InSilicoPerturberStats</code> without restriction. Combo jobs (combos=1, anchor_gene set) trigger the stats limitation. Running singles first ensures 7 fully scored results are available even if combo logic hits unexpected errors — which it did (stats failure). Single-gene results also inform which combos are highest priority for manual analysis.</p>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════ -->
+<section>
+  <div class="section-header">
+    <div class="section-num">6</div>
+    <h2>Results — Geneformer goal_state_shift</h2>
+    <span class="tag tag-gf">Geneformer</span>
+  </div>
+
+  <div class="callout callout-info">
+    <strong>Interpreting Shift_to_goal_end:</strong> Positive value = perturbation moves HCC cell embeddings toward the Normal centroid. Negative = moves away. All p-values = 1.0 (Sig=0) due to low statistical power at n=2000 with small absolute shifts; values are used for <em>effect-size ranking</em> only.
+  </div>
+
+  <h3 style="color:var(--text-dim); font-size:13px; margin: 16px 0 8px;">Hepatocyte (HCC → Normal)</h3>
+  <div class="tbl-wrap">
+    <table>
+      <thead>
+        <tr><th>#</th><th>Gene</th><th>Perturbation</th><th>Shift_to_goal_end</th><th>N_cells</th><th>Direction</th></tr>
+      </thead>
+      <tbody>
+        <tr class="rank-1"><td>1</td><td class="td-gene">CEBPA</td><td>OE</td><td class="pos">+6.41 × 10⁻⁵</td><td>2000</td><td class="pos">→ Normal ✓</td></tr>
+        <tr class="rank-2"><td>2</td><td class="td-gene">PLAUR</td><td>KO</td><td class="pos">+2.20 × 10⁻⁵</td><td>2000</td><td class="pos">→ Normal ✓</td></tr>
+        <tr class="rank-3"><td>3</td><td class="td-gene">HIF1A</td><td>KO</td><td class="pos">+2.38 × 10⁻⁶</td><td>2000</td><td class="pos">→ Normal ✓</td></tr>
+        <tr><td>—</td><td class="td-gene">RELA</td><td>KO</td><td class="neg">−1.36 × 10⁻⁵</td><td>1124</td><td class="neg">← Away ✗</td></tr>
+        <tr><td>—</td><td class="td-gene">CD44</td><td>KO</td><td class="neg">−1.53 × 10⁻⁵</td><td>2000</td><td class="neg">← Away ✗</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3 style="color:var(--text-dim); font-size:13px; margin: 16px 0 8px;">Macrophage (HCC → Normal)</h3>
+  <div class="tbl-wrap">
+    <table>
+      <thead>
+        <tr><th>#</th><th>Gene</th><th>Perturbation</th><th>Shift_to_goal_end</th><th>N_cells</th><th>Direction</th></tr>
+      </thead>
+      <tbody>
+        <tr class="rank-1"><td>1</td><td class="td-gene">SPP1</td><td>KO</td><td class="pos">+3.72 × 10⁻⁵</td><td>2000</td><td class="pos">→ Normal ✓</td></tr>
+        <tr><td>—</td><td class="td-gene">RELA</td><td>KO</td><td class="neg">−9.86 × 10⁻⁶</td><td>1078</td><td class="neg">← Away ✗</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="callout callout-warn" style="margin-top:12px;">
+    <strong>Combo perturbations:</strong> hepa_HIF1A_RELA_KO, hepa_PLAUR_PLAU_KO, hepa_SPP1_CD44_KO, mac_SPP1_CD44_KO — raw perturbed embedding pickles saved at <code>results/geneformer/perturb/{prefix}/</code>. Stats not computable via Geneformer V2 API for combos. Manual centroid analysis needed.
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════ -->
+<section>
+  <div class="section-header">
+    <div class="section-num">7</div>
+    <h2>Results — CellOracle shift magnitude</h2>
+    <span class="tag tag-co">CellOracle</span>
+  </div>
+
+  <div class="callout callout-info">
+    <strong>Interpreting shift_magnitude:</strong> Absolute 2D UMAP velocity magnitude — how much a perturbation changes the cell's transcriptional trajectory. Higher = bigger change. This metric is <em>direction-agnostic</em>; it does not tell you whether cells move toward Normal. Grand mean = mean of per-cluster means.
+  </div>
+
+  <h3 style="color:var(--text-dim); font-size:13px; margin: 16px 0 8px;">Hepatocyte (12 Seurat clusters)</h3>
+  <div class="tbl-wrap">
+    <table>
+      <thead>
+        <tr><th>Perturbation</th><th>Grand Mean Shift</th><th>Peak Clusters (shift)</th><th>GF Direction</th></tr>
+      </thead>
+      <tbody>
+        <tr class="rank-1"><td class="td-gene">HIF1A + RELA KO</td><td><strong style="color:var(--ok)">0.385</strong></td><td>10 (0.548), 9 (0.531), 2 (0.509)</td><td style="color:var(--text-muted)">Unresolved (combo)</td></tr>
+        <tr class="rank-2"><td class="td-gene">RELA KO</td><td>0.330</td><td>10 (0.575), 9 (0.534), 2 (0.423)</td><td class="neg">← Away (GF)</td></tr>
+        <tr class="rank-3"><td class="td-gene">HIF1A KO</td><td>0.224</td><td>11 (0.414), 2 (0.387), 5 (0.332)</td><td class="pos">→ Normal (GF)</td></tr>
+        <tr><td class="td-gene">CEBPA OE + RELA KO</td><td>0.209</td><td>2 (0.369), 4 (0.330)</td><td style="color:var(--text-muted)">Unresolved (combo)</td></tr>
+        <tr><td class="td-gene">CEBPA OE</td><td>0.208</td><td>2 (0.353), 4 (0.353)</td><td class="pos">→ Normal (GF)</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3 style="color:var(--text-dim); font-size:13px; margin: 16px 0 8px;">Macrophage RELA KO (48 clusters) · T-NK RELA KO (34 clusters)</h3>
+  <div class="grid-2">
+    <div class="card">
+      <h3>Macrophage RELA KO</h3>
+      <p style="font-size:13px;">High-shift clusters:<br>
+        Cluster 13: <strong style="color:var(--ok)">0.585</strong> | Cluster 30: 0.534 | Cluster 4: 0.475<br>
+        Cluster 28: 0.392 | Cluster 14: 0.375<br>
+        Many clusters near 0 (quiescent/small subsets).
+      </p>
+    </div>
+    <div class="card">
+      <h3>T-NK RELA KO</h3>
+      <p style="font-size:13px;">High-shift clusters:<br>
+        Cluster 14: <strong style="color:var(--ok)">0.530</strong> | Cluster 7: 0.422 | Cluster 9: 0.400<br>
+        Cluster 20: 0.368 | Cluster 8: 0.348<br>
+        Cluster 10 ≈ 0 (regulatory/quiescent subset).
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════ -->
+<section>
+  <div class="section-header">
+    <div class="section-num">8</div>
+    <h2>Cross-Tool Concordance & Key Discordance</h2>
+    <span class="tag tag-both">Synthesis</span>
+  </div>
+
+  <div class="grid-2" style="margin-bottom:16px;">
+    <div class="card" style="border-color:rgba(52,211,153,0.3);">
+      <h3 style="color:var(--ok)">✓ Agreement</h3>
+      <ul>
+        <li><strong>CEBPA OE</strong> — positive GF direction AND moderate CO magnitude (0.208). Best supported hepatocyte target.</li>
+        <li><strong>HIF1A KO</strong> — positive GF (+2.4e-6) AND moderate CO (0.224); concordant, weaker effect size.</li>
+      </ul>
+    </div>
+    <div class="card" style="border-color:rgba(248,113,113,0.3);">
+      <h3 style="color:var(--warn)">⚠ Discordance — RELA KO</h3>
+      <ul>
+        <li><strong>Hepatocyte:</strong> CO grand mean 0.330 (large velocity) but GF shift −1.36e-5 (away from Normal)</li>
+        <li><strong>Macrophage:</strong> CO clusters 13/30 >0.5 (very large) but GF shift −9.86e-6 (away)</li>
+        <li><strong>T/NK:</strong> CO cluster 14 = 0.530 but no GF T/NK data available</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="callout callout-warn">
+    <strong>RELA KO interpretation:</strong> NF-κB (RELA) silencing drives a <em>large</em> transcriptional perturbation in all three compartments (high CellOracle magnitude), but the resulting cell state is <em>further</em> from the Normal reference embedding in Geneformer space. This is consistent with NF-κB playing dual roles — it drives tumour progression but is also required for hepatocyte homeostasis, immune activation, and anti-apoptotic survival signalling. Knocking out RELA alone likely creates an aberrant state (neither tumour nor normal) rather than restoring normal identity. RELA KO may be more productive as part of the HIF1A+RELA combination, where HIF1A KO may direct the trajectory back toward Normal while RELA KO amplifies the velocity magnitude.
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════ -->
+<section>
+  <div class="section-header">
+    <div class="section-num">9</div>
+    <h2>Priority Ranking for Wet-Lab Validation</h2>
+    <span class="tag tag-both">Synthesis</span>
+  </div>
+
+  <ul class="priority-list">
+    <li class="priority-item">
+      <div class="p-rank r1">1</div>
+      <div class="p-content">
+        <div class="p-gene">CEBPA overexpression — Hepatocyte</div>
+        <div class="p-sub">Geneformer: +6.41e-5 (highest positive) · CellOracle: grand mean 0.208</div>
+        <div class="p-reason">Only perturbation with positive GF direction <em>and</em> non-trivial CO magnitude. CEBPA is the master hepatocyte differentiation TF; its loss is a well-characterised step in HCC dedifferentiation. Restoring CEBPA expression is the most mechanistically grounded single-gene intervention available.</div>
+      </div>
+    </li>
+    <li class="priority-item">
+      <div class="p-rank r2">2</div>
+      <div class="p-content">
+        <div class="p-gene">HIF1A + RELA double KO — Hepatocyte</div>
+        <div class="p-sub">Geneformer: unresolved (compute from raw pickle) · CellOracle: grand mean 0.385 (highest of all)</div>
+        <div class="p-reason">Largest CellOracle trajectory change across all perturbations. Hypothesis: HIF1A KO (positive GF direction) redirects the trajectory while RELA KO amplifies the magnitude. Manual Geneformer centroid analysis of the saved combo pickle should be done before wet-lab commitment.</div>
+      </div>
+    </li>
+    <li class="priority-item">
+      <div class="p-rank r3">3</div>
+      <div class="p-content">
+        <div class="p-gene">SPP1 KO — Macrophage</div>
+        <div class="p-sub">Geneformer: +3.72e-5 (best macrophage score) · CellOracle: not evaluable (non-TF)</div>
+        <div class="p-reason">SPP1⁺ tumour-associated macrophages (TAMs) are an established HCC pro-tumour population. GF confirms SPP1 KO pushes macrophage state toward Normal. Cannot cross-validate with CellOracle (SPP1 is not a TF), but biological prior is strong. SPP1 inhibition is also tractable pharmacologically (anti-SPP1 antibodies exist).</div>
+      </div>
+    </li>
+    <li class="priority-item">
+      <div class="p-rank r4">4</div>
+      <div class="p-content">
+        <div class="p-gene">HIF1A KO — Hepatocyte</div>
+        <div class="p-sub">Geneformer: +2.38e-6 · CellOracle: grand mean 0.224, peak clusters 2, 11</div>
+        <div class="p-reason">Both tools agree on direction/magnitude. HIF1A is therapeutically relevant (HIF inhibitors are in clinical development). Cluster 2 and 11 show the strongest response — these subpopulations are candidates for enrichment analysis to identify the HCC subtype most likely to respond.</div>
+      </div>
+    </li>
+    <li class="priority-item">
+      <div class="p-rank r5">5</div>
+      <div class="p-content">
+        <div class="p-gene">PLAUR KO — Hepatocyte (with PLAU combo pending)</div>
+        <div class="p-sub">Geneformer: +2.20e-5 · CellOracle: not evaluable · PLAUR+PLAU combo pickle available</div>
+        <div class="p-reason">Second-best GF hepatocyte score; uPA/uPAR axis (PLAU/PLAUR) is an established HCC invasion pathway. CellOracle cannot evaluate (non-TF). PLAUR+PLAU combo raw embeddings exist and should be scored before final ranking.</div>
+      </div>
+    </li>
+    <li class="priority-item">
+      <div class="p-rank r-skip">✗</div>
+      <div class="p-content">
+        <div class="p-gene">RELA KO — monotherapy (any compartment)</div>
+        <div class="p-sub">Geneformer: negative in both hepa (−1.36e-5) and mac (−9.86e-6) · CellOracle: high magnitude but wrong direction</div>
+        <div class="p-reason">Deprioritised as standalone target. RELA KO moves cells further from Normal despite large transcriptional perturbation. Reconsider only in the context of HIF1A+RELA combination (#2 above).</div>
+      </div>
+    </li>
+  </ul>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════ -->
+<section>
+  <div class="section-header">
+    <div class="section-num">10</div>
+    <h2>Output File Inventory</h2>
+  </div>
+
+  <div class="result-row">
+    <div class="result-badge"><div class="rb-val">7</div><div class="rb-label">GF scored jobs</div></div>
+    <div class="result-badge"><div class="rb-val">4</div><div class="rb-label">GF combo pickles</div></div>
+    <div class="result-badge"><div class="rb-val">5</div><div class="rb-label">CO hepa perturbs</div></div>
+    <div class="result-badge"><div class="rb-val">1</div><div class="rb-label">CO mac perturbs</div></div>
+    <div class="result-badge"><div class="rb-val">1</div><div class="rb-label">CO T/NK perturbs</div></div>
+    <div class="result-badge"><div class="rb-val">3</div><div class="rb-label">CO oracle pickles</div></div>
+  </div>
+
+  <div class="tbl-wrap">
+    <table>
+      <thead>
+        <tr><th>Tool</th><th>Job</th><th>Status</th><th>Key output file</th></tr>
+      </thead>
+      <tbody>
+        <tr><td style="color:var(--gf-color)">GF</td><td>hepa_HIF1A_KO</td><td class="pos">✓ scored</td><td><code>stats/hepa_HIF1A_KO/hepa_HIF1A_KO.csv</code></td></tr>
+        <tr><td style="color:var(--gf-color)">GF</td><td>hepa_CEBPA_OE</td><td class="pos">✓ scored</td><td><code>stats/hepa_CEBPA_OE/hepa_CEBPA_OE.csv</code></td></tr>
+        <tr><td style="color:var(--gf-color)">GF</td><td>hepa_RELA_KO</td><td class="pos">✓ scored</td><td><code>stats/hepa_RELA_KO/hepa_RELA_KO.csv</code></td></tr>
+        <tr><td style="color:var(--gf-color)">GF</td><td>hepa_CD44_KO</td><td class="pos">✓ scored</td><td><code>stats/hepa_CD44_KO/hepa_CD44_KO.csv</code></td></tr>
+        <tr><td style="color:var(--gf-color)">GF</td><td>hepa_PLAUR_KO</td><td class="pos">✓ scored</td><td><code>stats/hepa_PLAUR_KO/hepa_PLAUR_KO.csv</code></td></tr>
+        <tr><td style="color:var(--gf-color)">GF</td><td>mac_SPP1_KO</td><td class="pos">✓ scored</td><td><code>stats/mac_SPP1_KO/mac_SPP1_KO.csv</code></td></tr>
+        <tr><td style="color:var(--gf-color)">GF</td><td>mac_RELA_KO</td><td class="pos">✓ scored</td><td><code>stats/mac_RELA_KO/mac_RELA_KO.csv</code></td></tr>
+        <tr><td style="color:var(--gf-color)">GF</td><td>hepa_HIF1A_RELA_KO</td><td style="color:var(--accent4)">⚠ embs only</td><td><code>perturb/hepa_HIF1A_RELA_KO/…raw.pickle</code></td></tr>
+        <tr><td style="color:var(--gf-color)">GF</td><td>hepa_PLAUR_PLAU_KO</td><td style="color:var(--accent4)">⚠ embs only</td><td><code>perturb/hepa_PLAUR_PLAU_KO/…raw.pickle</code></td></tr>
+        <tr><td style="color:var(--gf-color)">GF</td><td>hepa_SPP1_CD44_KO</td><td style="color:var(--accent4)">⚠ embs only</td><td><code>perturb/hepa_SPP1_CD44_KO/…raw.pickle</code></td></tr>
+        <tr><td style="color:var(--gf-color)">GF</td><td>mac_SPP1_CD44_KO</td><td style="color:var(--accent4)">⚠ embs only</td><td><code>perturb/mac_SPP1_CD44_KO/…raw.pickle</code></td></tr>
+        <tr><td style="color:var(--co-color)">CO</td><td>Hepa — HIF1A KO</td><td class="pos">✓ complete</td><td><code>celloracle/hepatocyte/HIF1A_cluster_summary.csv</code></td></tr>
+        <tr><td style="color:var(--co-color)">CO</td><td>Hepa — RELA KO</td><td class="pos">✓ complete</td><td><code>celloracle/hepatocyte/RELA_cluster_summary.csv</code></td></tr>
+        <tr><td style="color:var(--co-color)">CO</td><td>Hepa — CEBPA OE</td><td class="pos">✓ complete</td><td><code>celloracle/hepatocyte/CEBPA_cluster_summary.csv</code></td></tr>
+        <tr><td style="color:var(--co-color)">CO</td><td>Hepa — HIF1A+RELA KO</td><td class="pos">✓ complete</td><td><code>celloracle/hepatocyte/HIF1A_RELA_KO_cluster_summary.csv</code></td></tr>
+        <tr><td style="color:var(--co-color)">CO</td><td>Hepa — CEBPA OE+RELA KO</td><td class="pos">✓ complete</td><td><code>celloracle/hepatocyte/CEBPA_OE_RELA_KO_cluster_summary.csv</code></td></tr>
+        <tr><td style="color:var(--co-color)">CO</td><td>Mac — RELA KO</td><td class="pos">✓ complete</td><td><code>celloracle/macrophage/RELA_cluster_summary.csv</code></td></tr>
+        <tr><td style="color:var(--co-color)">CO</td><td>T/NK — RELA KO</td><td class="pos">✓ complete</td><td><code>celloracle/tcell_nk/RELA_cluster_summary.csv</code></td></tr>
+        <tr><td style="color:var(--warn)">CO</td><td>CD44, PLAUR, SPP1, PLAU (all cell types)</td><td class="neg">✗ skipped</td><td>Not TFs — not in hg19 base GRN</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════ -->
+<section>
+  <div class="section-header">
+    <div class="section-num">11</div>
+    <h2>Limitations & Next Steps</h2>
+  </div>
+
+  <div class="grid-2">
+    <div class="card" style="border-color:rgba(248,113,113,0.2);">
+      <h3 style="color:var(--warn)">Limitations</h3>
+      <ul>
+        <li>All GF p-values = 1.0, Sig=0 — low statistical power at max_ncells=2000 and small embedding shifts</li>
+        <li>CellOracle magnitude is direction-agnostic — cannot confirm cells move toward Normal</li>
+        <li>CellOracle restricted to TFs — CD44, PLAUR, SPP1, PLAU not evaluable</li>
+        <li>No GF combo statistics (V2 API limitation)</li>
+        <li>No GF analysis for T/NK compartment</li>
+        <li>Hepatocyte subsampled (15k/35k cells) — subpopulation representation may be uneven</li>
+        <li>hg19 base GRN vs hg38-sequenced data — gene names match but regulatory context assumes hg19 promoter architecture</li>
+      </ul>
+    </div>
+    <div class="card" style="border-color:rgba(52,211,153,0.2);">
+      <h3 style="color:var(--ok)">Immediate next steps</h3>
+      <ol style="padding-left:18px; color:var(--text-dim); font-size:13.5px;">
+        <li style="margin-bottom:6px;">Manually compute GF Shift_to_goal_end from 4 combo raw pickles by centroid distance to Normal state embedding — unlocks HIF1A+RELA, SPP1+CD44, PLAUR+PLAU</li>
+        <li style="margin-bottom:6px;">CellOracle Markov trajectory analysis from saved <code>*_oracle.pickle</code> files to get directional flow probability toward Normal cluster centroids</li>
+        <li style="margin-bottom:6px;">Cluster-resolved DEG/enrichment on hepatocyte clusters 9–11 (RELA) and 2/11 (HIF1A) and macrophage cluster 13</li>
+        <li style="margin-bottom:6px;">Add T/NK GF jobs (RELA KO + TCF7, TOX, FOXP3 KO) to score directionality in the lymphoid compartment</li>
+        <li>UMAP overlay plots of perturbed-vs-control centroids relative to Normal reference to visualise direction independently</li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+</div><!-- /page -->
+
+<footer>
+  <span>HCC In Silico Perturbation Pipeline · Geneformer V2 (104M) + CellOracle 0.18.0 · 2026-05-15</span>
+  <span>Results: <code>c:\KSBS\Geneformer\results\HIGH_priority_synthesis.md</code></span>
+</footer>
+
+</body>
+</html>

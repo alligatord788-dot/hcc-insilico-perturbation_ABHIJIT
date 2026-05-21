@@ -1,0 +1,48 @@
+# ── Large binary files (regenerable) ─────────────────────────────────────────
+*.pickle
+*.pkl
+*.npy
+*.h5ad
+*.pt
+*.bin
+*.arrow
+*.parquet
+
+# ── Geneformer intermediate outputs (large, regenerable) ─────────────────────
+results/geneformer/perturb/
+results/geneformer/tokenized/
+results/geneformer/embeddings/
+results/geneformer/*.h5ad
+
+# ── CellOracle oracle objects (large, regenerable) ────────────────────────────
+results/celloracle/**/*_oracle.pickle
+results/celloracle/**/*_delta_embedding.npy
+results/celloracle/**/*.done
+
+# ── Zip archives (keep locally for backup, not needed on GitHub) ──────────────
+*.zip
+
+# ── Raw scRNA data (never commit patient/research data) ───────────────────────
+data/
+scRNA data/
+
+# ── Nested extraction duplicates ──────────────────────────────────────────────
+results/results/
+scripts/scripts/
+
+# ── Python cache ──────────────────────────────────────────────────────────────
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# ── Claude Code internals ─────────────────────────────────────────────────────
+.claude/
+settings.json
+settings.local.json
+
+# ── Misc ─────────────────────────────────────────────────────────────────────
+*.crdownload
+*.log.err
+get_ensembl.py
+git-lfs-windows-v3.7.1.exe

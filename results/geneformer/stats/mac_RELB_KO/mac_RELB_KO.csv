@@ -1,0 +1,2 @@
+,Gene,Gene_name,Ensembl_ID,Shift_to_goal_end,Goal_end_vs_random_pval,Goal_end_FDR,N_Detections,Sig
+0,2958,RELB,ENSG00000104856,-1.7681810230534814e-06,1.0,1.0,1323,0

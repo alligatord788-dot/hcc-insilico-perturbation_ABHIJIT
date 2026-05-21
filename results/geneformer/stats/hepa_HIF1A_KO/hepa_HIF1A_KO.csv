@@ -1,0 +1,2 @@
+,Gene,Gene_name,Ensembl_ID,Shift_to_goal_end,Goal_end_vs_random_pval,Goal_end_FDR,N_Detections,Sig
+0,2347,HIF1A,ENSG00000100644,2.380549907684326e-06,1.0,1.0,2000,0

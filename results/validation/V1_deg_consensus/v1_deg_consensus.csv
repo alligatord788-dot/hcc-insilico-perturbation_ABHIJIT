@@ -1,0 +1,15 @@
+cell_type,gene,perturb,gf_shift,hcc_lfc,direction,label
+hepa,CEBPA,OE,6.41e-05,-1.1683669062302822,oe,hepa_CEBPA_OE
+hepa,PLAUR,KO,2.2e-05,4.240096232740819,consistent_positive,hepa_PLAUR_KO
+hepa,MDK,KO,1.68e-05,4.687645728176364,consistent_positive,hepa_MDK_KO
+hepa,HIF1A,KO,2.38e-06,0.11953838833679441,consistent_positive,hepa_HIF1A_KO
+hepa,NDRG1,KO,-4.2e-06,-0.46219283444980197,consistent_negative,hepa_NDRG1_KO
+hepa,RELB,KO,-1.16e-05,1.3429331682120471,discordant,hepa_RELB_KO
+hepa,RELA,KO,-1.36e-05,-0.7645468323574375,consistent_negative,hepa_RELA_KO
+hepa,NFKB1,KO,-4.88e-06,-0.43539530857345793,consistent_negative,hepa_NFKB1_KO
+hepa,CD44,KO,-1.53e-05,2.699744814182224,discordant,hepa_CD44_KO
+mac,NFKB1,KO,9.66e-06,0.7166126749228227,consistent_positive,mac_NFKB1_KO
+mac,SPP1,KO,3.72e-05,4.365668802227329,consistent_positive,mac_SPP1_KO
+mac,RELA,KO,-9.86e-06,-0.6878547536332444,consistent_negative,mac_RELA_KO
+mac,RELB,KO,-1.77e-06,0.27564069734022173,discordant,mac_RELB_KO
+tnk,NCL,KO,2.27e-05,0.15597055866087547,consistent_positive,tnk_NCL_KO
